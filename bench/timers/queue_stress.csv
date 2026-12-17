@@ -1,0 +1,4 @@
+group,tests,checks,elapsed_ms
+stock,14,143,2390
+before,14,143,2406
+after,14,143,2456

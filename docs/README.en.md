@@ -4,6 +4,8 @@
 
 [**Returning to a running app**](../bench/switch/README.md#english) compares a launcher intent, double Recents and task focus. The optional preview-branch USB script checks the target before switching. Its full call took about 1.41 seconds. Music app speedups have not been established.
 
+[**Scheduled workers on Android 13**](../bench/timers/QUEUE.md#english) compares the stock runtime and two isolated implementations. Includes worker retirement, delay and regression results. No system classes were replaced.
+
 [**M8T Quick 0.2.0 · separate APK**](../quick/README.md#english) adds two or three numbered app buttons to one silent notification. With the shade open, 11/11 test taps reached Settings or M8T Toolkit on one V1.76 player. No music app speedup was measured. Test with Settings first. Players may resume audio.
 
 [**M8T Frame Lab 0.2.0 · optional standalone APK**](../bench/cores/README.md#english) compares four CPU policies on a synthetic list. Restricting the test UI thread to big cores reduced median work time from 9.72 to 5.57 ms. Missed deadlines changed from 1/192 to 0/192 across four runs, then from 1/48 to 2/48 in a separate check. This single-device test affects only its own process.

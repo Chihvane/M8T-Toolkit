@@ -119,6 +119,12 @@
 !/bench/timers/verify_slack.py
 !/bench/timers/slack.txt
 !/bench/timers/SLACK.md
+!/bench/timers/QUEUE.md
+!/bench/timers/Stress.java
+!/bench/timers/QueueMeter.java
+!/bench/timers/queue_stress.csv
+!/bench/timers/queue_samples.csv
+!/bench/timers/verify_queue.py
 !/bench/thread_load.py
 !/bench/test_thread_load.py
 !/bench/cluster.py

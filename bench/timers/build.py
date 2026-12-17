@@ -9,8 +9,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 
 
-def build(sdk, output, *, slack=False):
+def build(sdk, output, *, slack=False, queue=False):
     name = "SlackCheck" if slack else "TimerCheck"
+    if slack and queue:
+        raise ValueError("Choose one benchmark")
+    files = ["Stress.java", "QueueMeter.java"] if queue else [name + ".java"]
     platform = sdk / "platforms/android-33/android.jar"
     compiler = sdk / "build-tools/34.0.0/lib/d8.jar"
     if not all(p.is_file() for p in (platform, compiler)):
@@ -20,11 +23,11 @@ def build(sdk, output, *, slack=False):
         classes = work / "java"
         classes.mkdir()
         inputs = work / "classes.jar"
-        subprocess.run(["javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:-options",
+        subprocess.run(["javac", "-encoding", "UTF-8", "--release", "11" if queue else "8", "-Xlint:-options",
                         "-g:source", "-parameters", "-proc:none", "-cp", platform, "-d", classes,
-                        ROOT / (name + ".java")], check=True)
+                        *(ROOT / file for file in files)], check=True)
         with zipfile.ZipFile(inputs, "w") as jar:
-            for item in sorted(classes.glob(name + "*.class")):
+            for item in sorted(classes.glob("*.class")):
                 jar.writestr(zipfile.ZipInfo(item.name), item.read_bytes())
         subprocess.run(["java", "-cp", compiler, "com.android.tools.r8.D8", "--release",
                         "--lib", platform, "--min-api", "33", "--output", work, inputs], check=True)
@@ -39,8 +42,10 @@ def build(sdk, output, *, slack=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk", type=Path, required=True)
-    parser.add_argument("--slack", action="store_true", help="Build the separate timer slack control")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--queue", action="store_true", help="Build the unmodified platform queue controls")
+    mode.add_argument("--slack", action="store_true", help="Build the separate timer slack control")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    target = args.output or Path("SlackCheck.jar" if args.slack else "TimerCheck.jar")
-    build(args.sdk.resolve(), target, slack=args.slack)
+    target = args.output or Path("QueueMeter.jar" if args.queue else ("SlackCheck.jar" if args.slack else "TimerCheck.jar"))
+    build(args.sdk.resolve(), target, slack=args.slack, queue=args.queue)

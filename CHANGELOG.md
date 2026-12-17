@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- [定时线程池](bench/timers/QUEUE.md)新增原厂与两种独立实现的 720 个任务、429 个断言和离线复算。仅供开发者，未更新固件或 APK。
+- Added a [scheduled queue experiment](bench/timers/QUEUE.md#english) with 720 timed jobs, 429 checks and an offline verifier. No change to shipped firmware or APKs.
+
 - [滑动检查](bench/PACING.md)新增可选 `--cpu`。同时显示主线程运行与排队时间、两簇运行计数。附 16 次设置页滑动对照。只读命令不会启用固定性能模式。
 - Added optional main-thread CPU cluster and wait counters to manual scroll checks. Includes 16 Settings gestures in a separate fixed-performance experiment.
 

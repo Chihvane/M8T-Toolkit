@@ -4,6 +4,8 @@
 
 **这是给应用和系统开发者的实验。** 日常排查请用[只读自查](../../adb/CHECK.md)。本实验只测独立程序里的线程池。运行它不会更改已安装应用、Android 的定时器或固件。
 
+[后续实验 · 远期任务与空队列](QUEUE.md)　复查最后一个工作线程的等待、取消和实际退出时间。Includes an isolated candidate, timing data and public API regression tests.
+
 ## 为什么空队列和延时队列要分开测
 
 当一个任务将在一小时后到期，线程池仍有工作要保留。[Android 13 的定时线程池实现](https://android.googlesource.com/platform/libcore/+/android-13.0.0_r1/ojluni/src/main/java/java/util/concurrent/ScheduledThreadPoolExecutor.java#436)把默认保活时间设为 10 ms。[取任务逻辑](https://android.googlesource.com/platform/libcore/+/android-13.0.0_r1/ojluni/src/main/java/java/util/concurrent/ThreadPoolExecutor.java#1051)决定了哪些工作线程要限时等待。核心数为 0 或允许核心超时时，最后的工作线程可能不断轮询尚未到期的任务。
