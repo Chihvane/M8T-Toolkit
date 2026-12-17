@@ -2,6 +2,11 @@
 
 助手版本与播放器的固件版本分别编号。The toolkit and device firmware have independent version numbers.
 
+## 预览分支 · Unreleased
+
+- 新增[固件与后台负载自查](adb/CHECK.md)，包括只读 Android 脚本、模拟测试与 12 次设置冷启动对照。已发布文件保持不变。
+- Added a [read-only Android check](adb/CHECK.md#english), synthetic tests and results from 12 controlled Settings starts. Existing releases are unchanged.
+
 ## [1.2.0-beta.1](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · 预发布 / Pre-release
 
 - [系统与应用](docs/SYSTEM.md)显示温控、省电、可用内存和 14 项应用与组件版本。System status and a bounded list of app and component versions.

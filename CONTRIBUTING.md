@@ -20,6 +20,7 @@ python -B -X utf8 bench/test_system.py
 python -B -X utf8 adb/test_m8t.py
 python -B -X utf8 adb/test_art.py
 python -B -X utf8 adb/test_cache.py
+python -B -X utf8 adb/test_check.py
 python -B -X utf8 tests/test_windows.py
 python -B -X utf8 docs/measurements/verify.py --lang both
 python -B -X utf8 docs/measurements/system.py

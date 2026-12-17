@@ -1,5 +1,7 @@
 # M8T Toolkit
 
+**Preview branch addition** · [Read-only firmware and background CPU check](../adb/CHECK.md#english) · [Raw script](https://raw.githubusercontent.com/Chihvane/M8T-Toolkit/preview/1.2/adb/m8t-check.sh). Sample about 12 seconds over USB, with performance logs filtered on the player. Download separately from the existing APK and ZIP.
+
 > [!NOTE]
 > [Download the 1.2.0-beta.1 pre-release](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · [System and app guide](SYSTEM.md#english) · [Cache observations and recovery](../adb/CACHE.md#english). The download list below still points to stable 1.1.0. Earlier results cover widgets and animations. The preview shows a reduction in one cached app's CPU usage. No overall speed increase has been established. The preview APK was built and signature-verified but has not been installed on the test player.
 
