@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- 新增[应用启动记录](bench/LAUNCH.md)，只读查看选定应用的首次显示耗时和主进程事件。已在 M8T V1.76 上测试预览版 APK 的安装、冷启动和卸载。
+- [Launch history](bench/LAUNCH.md#english) reports first displays and matching process events for one selected app. Tested preview APK installation, cold starts and removal on M8T V1.76.
+
 - [Android 13 定时线程池](bench/timers/README.md)提供独立实验源码与 504 个任务的汇总和计时。不会改变第三方应用。
 - The [timer benchmark](bench/timers/README.md#english) includes standalone source and timings for 504 jobs. It changes no installed apps.
 - 新增[固件与后台负载自查](adb/CHECK.md)，包括只读 Android 脚本、模拟测试与 12 次设置冷启动对照。已发布文件保持不变。

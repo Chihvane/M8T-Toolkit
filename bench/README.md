@@ -11,6 +11,7 @@ Optional desktop tool for Python 3.10+, trusted Android SDK Platform-Tools and o
 | 命令 / Command | 用途 / Purpose |
 |---|---|
 | `python bench/system_report.py` | 只读历史帧统计 / Read graphics history |
+| `python bench/launch_history.py com.apple.android.music` | [只读首次显示记录 / Read recent first displays](LAUNCH.md) |
 | `python bench/cache_window.py com.apple.android.music.classical` | 观察 165 秒缓存和 CPU 状态 / Read cache and CPU counters for 165 seconds |
 | `python bench/app_window.py com.apple.android.music` | 手动打开 Apple Music，可能续播 / Manual 20-second sample, playback may resume |
 | `python -B bench/test_system.py` | 多应用模拟测试 / Synthetic system checks |

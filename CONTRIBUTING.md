@@ -17,6 +17,7 @@ python build.py
 python -B -X utf8 firmware/test_verify.py
 python -B -X utf8 bench/test_frames.py
 python -B -X utf8 bench/test_system.py
+python -B -X utf8 bench/test_launch_history.py
 python -B -X utf8 bench/timers/verify.py
 python -B -X utf8 adb/test_m8t.py
 python -B -X utf8 adb/test_art.py

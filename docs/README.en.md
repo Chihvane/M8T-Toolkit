@@ -1,9 +1,9 @@
 # M8T Toolkit
 
-**Preview branch addition** · [Read-only firmware and background CPU check](../adb/CHECK.md#english) · [Raw script](https://raw.githubusercontent.com/Chihvane/M8T-Toolkit/preview/1.2/adb/m8t-check.sh). Sample about 12 seconds over USB, with performance logs filtered on the player. Download separately from the existing APK and ZIP.
+**Preview branch tools** · [App launch history](../bench/LAUNCH.md#english) · [Firmware and background CPU check](../adb/CHECK.md#english) · [Download branch source](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip). Check recent first displays or sample background load over USB. Both tools filter logs on the player without reopening apps. Download the source separately from the existing APK and toolkit ZIP.
 
 > [!NOTE]
-> [Download the 1.2.0-beta.1 pre-release](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · [System and app guide](SYSTEM.md#english) · [Cache observations and recovery](../adb/CACHE.md#english). The download list below still points to stable 1.1.0. Earlier results cover widgets and animations. The preview shows a reduction in one cached app's CPU usage. No overall speed increase has been established. The preview APK was built and signature-verified but has not been installed on the test player.
+> [Download the 1.2.0-beta.1 pre-release](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · [System and app guide](SYSTEM.md#english) · [Cache observations and recovery](../adb/CACHE.md#english). The download list below still points to stable 1.1.0. Earlier results cover widgets and animations. The preview shows a reduction in one cached app's CPU usage. No overall speed increase has been established. On an M8T running V1.76, we performed a clean installation, verified the installed APK digest, tested cold launches and uninstalled the preview. We have not tested an upgrade from 1.1.0 to the preview.
 
 [中文](../README.md) · [Release 1.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0) · [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md)
 

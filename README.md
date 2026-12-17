@@ -6,7 +6,9 @@
   <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1"><strong>下载 1.2 预览版</strong></a>　·　<a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0">稳定版 1.1.0</a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
 </div>
 
-**预览分支新增**　[固件与后台负载自查](adb/CHECK.md) · [下载只读脚本](https://raw.githubusercontent.com/Chihvane/M8T-Toolkit/preview/1.2/adb/m8t-check.sh)　停播后仍发热或多个应用都卡时，可通过电脑采样约 12 秒。日志在播放器上过滤。需单独下载，现有 APK 和工具包未更新。
+**预览分支新增**　[查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+
+用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。两项检查均在播放器上过滤日志，无需重开应用。新增工具只在预览分支源码中提供。
 
 > [!NOTE]
 > [系统与多应用指南 · 1.2 预览版](docs/SYSTEM.md)　查看系统负载、五款应用的启动记录、[缓存进程策略与恢复](adb/CACHE.md)和[单应用编译](adb/ART.md)。首页图表来自先前的桌面和动画调整，本次新增功能尚无整机提速结论。
@@ -22,7 +24,7 @@
 
 [播放器 APK](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/M8T-Toolkit-1.2.0-beta.1.apk) · [电脑工具包 ZIP](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/M8T-Toolkit-1.2.0-beta.1.zip) · [SHA-256](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/SHA256SUMS-v1.2.0-beta.1.txt)
 
-APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记请先另记，回装低版本可能需要卸载。缓存策略可以撤回，单次画像编译不能保证逐字节恢复。预览版 APK 已验证签名和构建，尚未实机安装。
+APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记请先另记，回装低版本可能需要卸载。缓存策略可以撤回，单次画像编译不能保证逐字节恢复。预览版 APK 已在 M8T V1.76 上全新安装、核对文件摘要、冷启动并卸载。未测试从 1.1.0 升至预览版。
 
 ### 稳定版 1.1.0 与原厂固件
 
