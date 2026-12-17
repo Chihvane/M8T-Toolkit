@@ -1,6 +1,6 @@
 # 停播后，主进程里的哪些线程还在忙？
 
-[项目首页](../README.md) · [English](#english) · [只读脚本](thread_load.py) · [离线测试](test_thread_load.py) · [开发者对照实验](timers/SLACK.md)
+[项目首页](../README.md) · [English](#english) · [多应用脚本](multi.py) · [单应用脚本](thread_load.py) · [离线测试](test_thread_load.py) · [开发者对照实验](timers/SLACK.md)
 
 **适合这样的情况**　已经停播并回到桌面，机器仍然发热，或者切到下一款播放器后感觉不够流畅。先用[进程检查](IDLE.md)分清主进程和单独的播放服务。主进程持续繁忙时，再用这个脚本把主线程和频繁获调度的其他线程分开。
 
@@ -18,6 +18,18 @@ python -B -X utf8 bench/thread_load.py com.aspiro.tidal
 ```
 
 也支持 Apple Music 古典乐、Spotify、山灵音乐、酷狗蝰蛇和 QQ 音乐简洁版。需要时追加 `--adb "adb 的完整路径"`。脚本无需 root，不会安装应用、触发播放、打开或关闭应用、改变设置或上传结果。线程名称在设备上过滤，进程和线程编号用于电脑本地比对，正常输出只含汇总。
+
+## 一次检查多款播放器
+
+完成上方前两步后，在源码根目录运行以下命令。仅预览分支提供，需要 Python 3.10+ 和已授权的 ADB。
+
+```sh
+python -B -X utf8 bench/multi.py
+```
+
+[多应用脚本](multi.py)在设备上用固定包名检查八款应用。只对正在运行的主进程交错读取三次计数，按每个应用的设备时钟分别计算。使用多个应用时，首尾读数不会在同一瞬间取得。任一组身份或计数异常、某次检查发现亮屏、受测进程集合变化，均放弃整轮。不读取歌曲或应用界面，不启动其他播放器。未显示某个应用不能用于判断安装状态、独立服务或功耗。要查看独立服务，请用[进程检查](IDLE.md)。
+
+实机这一轮只检测到 QQ 音乐标准版的主进程。约 30.93 秒内占单核 45.37%，其中主线程占 13.33%，15 条持续高频的其他线程合计 22.87%。使用独立 USB 通道运行相同的读取和计算逻辑。八款主进程并存的情况只做了[离线测试](test_multi.py)。[此前的调用栈证据和隔离对照](timers/PULSE.md)涉及不同进程时段。
 
 ## 如何处理结果
 
@@ -47,6 +59,8 @@ QQ 音乐标准版 21.0.7.3，USB 供电，联网，已停播且熄屏。此前�
 在第 0、15、30 秒左右检查用户、进程、创建时间与屏幕状态。CPU 按一个核 100% 折算，来自主进程计时和每个线程的调度运行时间。按启动后时间的采样中点计算分母。要求两段间隔各 10–20 秒，每次计数读取不超过 2 秒。重新启动、时钟异常或读取不全会停止，短命线程可能被略去。分批取样存在时间偏差。选取在两个区间都达到每秒 90–110 次调度的非主线程，只用于发现接近 10 ms 的重复节奏。调度次数与定时器触发次数、设备从深睡醒来的次数和显示帧数均不能等同。数据无法单独确定线程实现、功耗或前台长帧的成因。
 
 ## English
+
+For an overlapping scan, run `python -B -X utf8 bench/multi.py` from the preview branch root after the setup below. It checks eight fixed player names, samples running main processes only, and rejects incomplete scans or changes in the observed process set. Screen state is checked at sample boundaries. Only QQ Music was active in this field run. Eight simultaneous players were exercised with offline fixtures. [Periodic worker tests](timers/PULSE.md#english) are separate.
 
 Use [thread_load.py](thread_load.py) from the preview branch on one USB-authorized Shanling M8T, stock V1.76, Android 13, primary user. Install Python 3.10+ and Platform-Tools. Pause playback, finish downloads, press Home and turn off the display. Use the first command above to select one of eight supported music apps. The player must already be running. The script checks the screen at sample boundaries and does not determine playback state. It changes no device settings and sends no data to a server.
 

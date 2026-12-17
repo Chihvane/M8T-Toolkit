@@ -4,6 +4,12 @@
 
 ## 预览分支 · Unreleased
 
+- 新增[多应用熄屏检查](bench/THREADS.md)，交错采样八款播放器中正在运行的主进程。
+- A [read-only check](bench/THREADS.md#english) now covers active main processes across eight supported players.
+
+- 新增 [Session Timers 应用开发库](session-timers/README.md) 与 [304 次周期回调实验](bench/timers/PULSE.md)。提供 Android 13 AAR 构建与匿名数据，保留现有 APK 与发行版。
+- Added a source-built [application library](session-timers/README.md#english), lifecycle tests and [periodic scheduling measurements](bench/timers/PULSE.md#english). Existing APKs and releases are unchanged.
+
 - [定时线程池](bench/timers/QUEUE.md)新增原厂与两种独立实现的 720 个任务、429 个断言和离线复算。仅供开发者，未更新固件或 APK。
 - Added a [scheduled queue experiment](bench/timers/QUEUE.md#english) with 720 timed jobs, 429 checks and an offline verifier. No change to shipped firmware or APKs.
 

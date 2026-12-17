@@ -9,9 +9,13 @@
 > [!WARNING]
 > **用过旧版 `cache-early` 的用户请先[恢复原厂等待](adb/CACHE.md)。** 停播期间，Android 先后两次终止已冻结的 QQ 音乐播放进程。beta.2 撤回了提前冻结选项。只安装或卸载 APK 不会撤销旧设置。没有运行过这条电脑命令的用户无需操作。
 
-**预览版诊断**　[查滑动不跟手](bench/SCROLL.md) · [滑动时的大小核分配](bench/PACING.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [30 秒查后台线程](bench/THREADS.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+**预览版诊断**　[查滑动不跟手](bench/SCROLL.md) · [滑动时的大小核分配](bench/PACING.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [30 秒筛查八款播放器](bench/THREADS.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+
+**停播后仍发热**　下载并解压上方预览分支源码，按[准备步骤](bench/THREADS.md)连接一台已授权、停播熄屏的 M8T。在源码根目录运行 `python -B -X utf8 bench/multi.py`，只检查八款播放器中正在运行的主进程。此项仅在预览分支提供。
 
 用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。这三项检查都无需重开应用。滑动检查需要手动打开目标列表。这些脚本收录在 beta.2 电脑工具包和预览分支源码中。
+
+[**应用开发库 · Session Timers 0.1.0**](session-timers/README.md)　[周期任务实测](bench/timers/PULSE.md)中，单条测试线程的单核占用从 1.884% 降至 0.027%，回调迟到上界的 P95 从 0.584 增至 0.781 ms。AAR 需要开发者集成，不能直接安装或刷入。已安装的音乐应用未改动。
 
 [**开发者实测 · 远期定时任务**](bench/timers/QUEUE.md)　三种短超时配置中，原厂线程池每秒各获调度约 97 次。独立候选在两个 6 秒等待窗口内各为 0 次，立即任务中位延迟比隔离参考组增加约 0.09 ms。没有修改播放器系统或测得音乐应用的提速幅度。
 

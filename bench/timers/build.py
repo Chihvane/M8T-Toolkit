@@ -9,9 +9,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 
 
-def build(sdk, output, *, slack=False, queue=False):
+def build(sdk, output, *, slack=False, queue=False, pulse=False):
     name = "SlackCheck" if slack else "TimerCheck"
-    if slack and queue:
+    if pulse:
+        name = "Pulse"
+    if sum((slack, queue, pulse)) > 1:
         raise ValueError("Choose one benchmark")
     files = ["Stress.java", "QueueMeter.java"] if queue else [name + ".java"]
     platform = sdk / "platforms/android-33/android.jar"
@@ -23,7 +25,7 @@ def build(sdk, output, *, slack=False, queue=False):
         classes = work / "java"
         classes.mkdir()
         inputs = work / "classes.jar"
-        subprocess.run(["javac", "-encoding", "UTF-8", "--release", "11" if queue else "8", "-Xlint:-options",
+        subprocess.run(["javac", "-encoding", "UTF-8", "--release", "11" if queue or pulse else "8", "-Xlint:-options",
                         "-g:source", "-parameters", "-proc:none", "-cp", platform, "-d", classes,
                         *(ROOT / file for file in files)], check=True)
         with zipfile.ZipFile(inputs, "w") as jar:
@@ -43,9 +45,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pulse", action="store_true", help="Build one-second periodic controls")
     mode.add_argument("--queue", action="store_true", help="Build the unmodified platform queue controls")
     mode.add_argument("--slack", action="store_true", help="Build the separate timer slack control")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    target = args.output or Path("QueueMeter.jar" if args.queue else ("SlackCheck.jar" if args.slack else "TimerCheck.jar"))
-    build(args.sdk.resolve(), target, slack=args.slack, queue=args.queue)
+    normal = "SlackCheck" if args.slack else "TimerCheck"
+    name = "Pulse" if args.pulse else ("QueueMeter" if args.queue else normal)
+    target = args.output or Path(name + ".jar")
+    build(args.sdk.resolve(), target, slack=args.slack, queue=args.queue, pulse=args.pulse)

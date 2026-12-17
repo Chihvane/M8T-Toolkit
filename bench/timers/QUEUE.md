@@ -7,6 +7,8 @@
 > [!IMPORTANT]
 > 这是 Android 平台开发实验。没有修改 M8T 上的系统库或任何音乐应用。没有测出 QQ 音乐、Apple Music 等真实应用的 CPU 降幅，也未测续航、界面流畅度或音频连续性。普通使用者无需运行测试或调整调度参数。
 
+[后续实验 · 周期任务与开发库 / Periodic tasks and the Android library](PULSE.md)
+
 ## 先分开看两种状态
 
 一个工作线程等满保活时间后，如果队列为空，它可以退出。还有远期任务而且只剩一个工作线程时，它仍要负责未来的工作。Android 13 的[取任务逻辑](https://android.googlesource.com/platform/libcore/+/android-13.0.0_r1/ojluni/src/main/java/java/util/concurrent/ThreadPoolExecutor.java#1035)和[延迟队列限时等待](https://android.googlesource.com/platform/libcore/+/android-13.0.0_r1/ojluni/src/main/java/java/util/concurrent/ScheduledThreadPoolExecutor.java#1203)在特定配置下会反复碰到 10 ms 超时。应用开发者可先按 [Android API 说明](https://developer.android.com/reference/java/util/concurrent/ScheduledThreadPoolExecutor)检查零核心和允许核心超时的用法。

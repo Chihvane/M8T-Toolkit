@@ -2,7 +2,11 @@
 
 **Preview branch tools** · [Scroll timing](../bench/SCROLL.md#english) · [CPU clusters during scroll](../bench/PACING.md#english) · [App launch history](../bench/LAUNCH.md#english) · [Firmware and background CPU check](../adb/CHECK.md#english) · [Player idle CPU and freezing](../bench/IDLE.md#english) · [30-second thread check](../bench/THREADS.md#english) · [Download branch source](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip). Read recent first displays, sample background load or check whether a stopped player's processes actually freeze. These three checks work over USB without opening apps. The separate scroll check requires manually opening a list. These tools are included in the beta.2 desktop ZIP.
 
+**Warm after playback?** From the extracted preview branch, run `python -B -X utf8 bench/multi.py` after [setup](../bench/THREADS.md#english). Only active main processes among eight supported players are sampled. This tool is available in the branch source.
+
 [**Returning to a running app**](../bench/switch/README.md#english) compares a launcher intent, double Recents and task focus. The optional preview-branch USB script checks the target before switching. Its full call took about 1.41 seconds. Music app speedups have not been established.
+
+[**Session Timers 0.1.0**](../session-timers/README.md#english) is a source-built Android library. In [paired periodic tests](../bench/timers/PULSE.md#english), one test worker used 0.027% of one core versus 1.884% with core timeout. P95 lateness bounds rose from 0.584 to 0.781 ms. Integration requires app source. No installed player was changed.
 
 [**Scheduled workers on Android 13**](../bench/timers/QUEUE.md#english) compares the stock runtime and two isolated implementations. Includes worker retirement, delay and regression results. No system classes were replaced.
 
