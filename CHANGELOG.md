@@ -4,6 +4,8 @@
 
 ## 预览分支 · Unreleased
 
+- [Android 13 定时线程池](bench/timers/README.md)提供独立实验源码与 504 个任务的汇总和计时。不会改变第三方应用。
+- The [timer benchmark](bench/timers/README.md#english) includes standalone source and timings for 504 jobs. It changes no installed apps.
 - 新增[固件与后台负载自查](adb/CHECK.md)，包括只读 Android 脚本、模拟测试与 12 次设置冷启动对照。已发布文件保持不变。
 - Added a [read-only Android check](adb/CHECK.md#english), synthetic tests and results from 12 controlled Settings starts. Existing releases are unchanged.
 

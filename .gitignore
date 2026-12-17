@@ -17,6 +17,13 @@
 !/bench/
 !/bench/*.py
 !/bench/*.md
+!/bench/timers/
+!/bench/timers/README.md
+!/bench/timers/TimerCheck.java
+!/bench/timers/build.py
+!/bench/timers/verify.py
+!/bench/timers/idle.csv
+!/bench/timers/jobs.csv
 !/tests/
 !/tests/*.py
 !/tests/*.java

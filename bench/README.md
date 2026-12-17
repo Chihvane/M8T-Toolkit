@@ -1,5 +1,7 @@
 # M8T 桌面与 QQ 帧检测 / M8T frame checks
 
+开发者可另看[定时线程池独立实验](timers/README.md)和匿名样本。See the [standalone timer benchmark](timers/README.md#english) for reproducible developer tests.
+
 1.2 预览版新增[多应用测量说明](../docs/SYSTEM.md)。See [system and app testing](../docs/SYSTEM.md#english) for the 1.2 preview.
 
 这是电脑上的可选工具。需要 Python 3.10+、可信的 Android SDK Platform-Tools 和一台已授权 USB 调试的山灵 M8T。以 Android 13、固件 1.76、系统桌面和 QQ 音乐标准版 21.0.7.3 为参考。从工具包根目录运行，若 adb 不在 PATH，追加 `--adb "你的 adb 程序完整路径"`。终端提示使用中文。
