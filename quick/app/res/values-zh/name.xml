@@ -1,0 +1,11 @@
+<resources><string name="name">M8T 快切</string>
+    <string name="panel">M8T 应用</string>
+    <string name="direct">M8T 直达</string>
+    <string name="choose">在快切中长按应用选择</string>
+    <string name="unlock">请先解锁播放器</string>
+    <string name="stale">请先在 M8T 快切中选择直达应用</string>
+    <string name="open_list">点按查看常用和其他应用</string>
+    <string name="open_direct">打开所选应用 · 可能自动续播</string>
+    <string name="channel">通知栏快切</string>
+    <string name="failed">无法打开，请在解锁后重试。</string>
+</resources>

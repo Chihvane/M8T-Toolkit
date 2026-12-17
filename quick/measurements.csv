@@ -1,0 +1,7 @@
+entry,trial,source,target,command_ms,source_pause_ms,target_resume_ms,home_resumes,focus_ok
+list,1,launcher3,quick,147,142,155,0,1
+list,2,settings,quick,105,90,128,0,1
+list,3,settings,quick,104,91,119,0,1
+direct,1,quick,settings,168,144,200,0,1
+direct,2,quick,settings,119,109,182,0,1
+direct,3,quick,settings,115,111,190,0,1

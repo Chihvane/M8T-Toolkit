@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.m8tcommunity.quick" android:versionCode="1" android:versionName="0.1.0">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
+    </queries>
+    <application android:allowBackup="false" android:label="@string/name" android:icon="@drawable/quick"
+        android:theme="@style/AppTheme" android:supportsRtl="true">
+        <activity android:name=".PanelActivity" android:exported="true" android:launchMode="singleTask"
+            android:excludeFromRecents="true" android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".DirectActivity" android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" android:taskAffinity=""
+            android:noHistory="true" android:excludeFromRecents="true"/>
+    </application>
+</manifest>

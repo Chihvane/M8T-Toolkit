@@ -4,6 +4,19 @@
 
 **从复现最慢的那个操作开始。** 例如打开资料库、回到桌面、再切回音乐应用。先确定是启动、页面切换还是音频中断，再决定是否改动。助手 APK 在播放器上使用，工具包 ZIP 在电脑解压。两者均不可交给系统升级程序。
 
+<a id="home-and-tiles"></a>
+
+## 回到桌面和下拉面板
+
+在一台 V1.76 的安卓模式下，我们测试了两个系统入口。
+
+| 测试 | 观察 | 实用建议 |
+| --- | --- | --- |
+| 临时桌面 | HOME 角色和启动解析均已指向测试桌面。按 Home 后，系统实际启动原厂 Launcher3。窗口管理服务在解析 HOME 前设置了首选活动 | 保留原厂桌面与播放小组件。仅检查默认应用页面无法验证切换结果 |
+| 自定义快捷开关 | 系统弹出添加确认，确认后仍只有原来的八个开关。该机 SystemUI 的 `QSTileHost.loadTileSpecs` 从资源读取默认列表 | 不要反复改写磁贴列表。需要跨应用入口时，可试用[快切](../quick/README.md)的本地通知 |
+
+以上是单机观察。没有测得重设首选活动本身的耗时。测试后已复核原桌面角色、解析结果、Apple Music 播放组件绑定和开关顺序。无需停用原厂桌面或切换纯音模式。
+
 ## 只用播放器
 
 在「概览」或「调校」打开「系统与应用」。上方显示可用内存、温控和省电状态，下方列出山灵音乐、Apple Music、Apple Music Classical、TIDAL、Spotify、酷狗蝰蛇、QQ 音乐标准版及简洁版，还有 Chrome、WebView、系统设置、桌面、系统界面与文件选择器。读不到版本可能是包名不同或不可见。
@@ -106,6 +119,8 @@ python -B -X utf8 bench/app_window.py com.apple.android.music
 [单应用画像编译](../adb/ART.md)需要另行明确执行，且仅限通过检查的一个包。请先正常使用应用，等待空闲。不要批量编译。**原画像与编译文件无法精确回滚。** 需完整保留时只用检查功能。若从 `verify` 变成 `speed-profile`，仍需复测。
 
 ## English
+
+On one V1.76 device in Android mode, the HOME role and resolver pointed to our temporary launcher, yet pressing Home opened stock Launcher3. A separate system confirmation for a custom tile left the original eight entries unchanged. This firmware reads a default tile list from resources. Neither observation measures rendering cost. [M8T Quick](../quick/README.md#english) offers an optional notification shortcut without changing Home or Quick Settings.
 
 The separate [Frame Lab experiment](../bench/cores/README.md#english) observed two to four active big cores during four Settings launches. CPU eligibility alone cannot show where a thread ran. The synthetic workload finished calculations faster on big cores without a consistent reduction in missed deadlines. We kept the default scheduling policy.
 

@@ -1,0 +1,21 @@
+<resources>
+    <string name="name">M8T Quick</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">#0D1318</item>
+        <item name="android:colorAccent">#ECC080</item>
+        <item name="android:statusBarColor">#0D1318</item>
+        <item name="android:navigationBarColor">#0D1318</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <string name="panel">M8T apps</string>
+    <string name="direct">M8T direct</string>
+    <string name="choose">Hold an app in M8T Quick</string>
+    <string name="unlock">Unlock the device first</string>
+    <string name="stale">Choose an app in M8T Quick first</string>
+    <string name="open_list">Tap for favorites and other apps</string>
+    <string name="open_direct">Open selected app · Audio may resume</string>
+    <string name="channel">App switcher</string>
+    <string name="failed">Could not open. Try again when unlocked.</string>
+</resources>

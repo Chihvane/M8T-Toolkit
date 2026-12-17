@@ -2,6 +2,11 @@
 
 助手版本与播放器的固件版本分别编号。The toolkit and device firmware have independent version numbers.
 
+## [M8T Quick 0.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/quick-v0.1.0) · 独立预览版 / Standalone preview
+
+- [M8T 快切](quick/README.md)增加本地应用列表、常用入口和可选静音通知。系统设置与快切间切换，无需更换桌面。附[匿名数据](quick/measurements.csv)和[固件观察](docs/SYSTEM.md#home-and-tiles)。
+- Separate Android 13 APK with favorites and an optional silent notification shortcut. Includes six observed app transitions and offline verification. The toolkit APK and firmware are unchanged.
+
 ## [1.2.0-beta.2](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.2) · 预发布 / Pre-release
 
 - **撤回提前冻结。** 观察到两次停播状态下的播放进程终止。请按[原机恢复指南](adb/CACHE.md)核对标记。升级 APK 不会自动恢复系统设置。
