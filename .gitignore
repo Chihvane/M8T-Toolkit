@@ -98,3 +98,12 @@
 !/quick/app/src/org/m8tcommunity/quick/DirectActivity.java
 !/quick/measurements.csv
 !/quick/verify.py
+
+!/bench/switch/
+!/bench/switch/BusRead.java
+!/bench/switch/build.py
+!/bench/switch/README.md
+!/bench/switch/verify.py
+!/bench/switch/switches.csv
+!/bench/switch/bus.csv
+!/bench/switch/starts.csv

@@ -2,6 +2,11 @@
 
 助手版本与播放器的固件版本分别编号。The toolkit and device firmware have independent version numbers.
 
+## 预览分支 · Unreleased
+
+- 新增[已有任务调回脚本和两组实测](bench/switch/README.md)。脚本经电脑 USB 连接在播放器上运行，仅调回设备现有任务。已发布的 APK 与桌面 ZIP 保持原样。
+- Added a guarded USB task switch and separate measurements of presentation timing and DDR policy. Existing release assets are unchanged.
+
 ## [M8T Quick 0.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/quick-v0.1.0) · 独立预览版 / Standalone preview
 
 - [M8T 快切](quick/README.md)增加本地应用列表、常用入口和可选静音通知。系统设置与快切间切换，无需更换桌面。附[匿名数据](quick/measurements.csv)和[固件观察](docs/SYSTEM.md#home-and-tiles)。
