@@ -16,9 +16,13 @@ Use Python 3.10+, JDK 17 or 21, Android SDK Platform 33 and Build-Tools 34.0.0. 
 python build.py
 python -B -X utf8 firmware/test_verify.py
 python -B -X utf8 bench/test_frames.py
+python -B -X utf8 bench/test_system.py
 python -B -X utf8 adb/test_m8t.py
+python -B -X utf8 adb/test_art.py
+python -B -X utf8 adb/test_cache.py
 python -B -X utf8 tests/test_windows.py
 python -B -X utf8 docs/measurements/verify.py --lang both
+python -B -X utf8 docs/measurements/system.py
 ```
 
 Windows 脚本测试需要 Git for Windows 和 Windows PowerShell。自己的签名密钥应放在项目目录外。不要在代码、命令历史或公开构建日志里写密码。

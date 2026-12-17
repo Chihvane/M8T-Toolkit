@@ -1,11 +1,17 @@
 # M8T 桌面与 QQ 帧检测 / M8T frame checks
 
+1.2 预览版新增[多应用测量说明](../docs/SYSTEM.md)。See [system and app testing](../docs/SYSTEM.md#english) for the 1.2 preview.
+
 这是电脑上的可选工具。需要 Python 3.10+、可信的 Android SDK Platform-Tools 和一台已授权 USB 调试的山灵 M8T。以 Android 13、固件 1.76、系统桌面和 QQ 音乐标准版 21.0.7.3 为参考。从工具包根目录运行，若 adb 不在 PATH，追加 `--adb "你的 adb 程序完整路径"`。终端提示使用中文。
 
 Optional desktop tool for Python 3.10+, trusted Android SDK Platform-Tools and one USB-authorized Shanling M8T. Reference configuration is Android 13, firmware 1.76, stock launcher and standard QQ Music 21.0.7.3. Run from the toolkit root. Append `--adb "path to adb executable"` when needed. Interactive prompts are in Chinese.
 
 | 命令 / Command | 用途 / Purpose |
 |---|---|
+| `python bench/system_report.py` | 只读历史帧统计 / Read graphics history |
+| `python bench/cache_window.py com.apple.android.music.classical` | 观察 165 秒缓存和 CPU 状态 / Read cache and CPU counters for 165 seconds |
+| `python bench/app_window.py com.apple.android.music` | 手动打开 Apple Music，可能续播 / Manual 20-second sample, playback may resume |
+| `python -B bench/test_system.py` | 多应用模拟测试 / Synthetic system checks |
 | `python bench/frames.py` | 桌面三次 / Three Home trials |
 | `python bench/frames.py --compare` | 调整前后三次各一组 / Three trials before and three after a manual change |
 | `python bench/frames.py --qq` | QQ 标准版一次 / One standard QQ Music sample |
@@ -35,8 +41,8 @@ Prepare for possible automatic playback. Press Enter while on the desktop. At th
 
 ### 范围与隐私 / Scope and privacy
 
-只读设备型号、版本、当前焦点和目标进程绘制统计。无设备写入、重置、强停、远程点击、安装、联网提交或原始日志保存。ADB 自身可能在电脑启动服务或生成调试密钥。使用后可关闭 USB 调试。读数不完整、焦点变化、计数回退、帧表滚动疑似丢帧、格式不符或单次输出超 4 MiB 时可能拒绝本轮。先关闭浮窗，回桌面预热，再试。已用实机帧样本检查解析并抽查一次助手返回桌面。完整交互流程未在实机验证。
+`frames.py` 只读设备型号、版本、当前焦点和目标进程绘制统计。预览版的 `system_report.py` 还在内存中筛选系统图形历史，`app_window.py` 读取压力、换页、温控与性能服务错误，`cache_window.py` 检查应用 UID 状态、进程 CPU、冻结标记和屏幕唤醒状态。无设备写入、重置、强停、远程点击、安装、联网提交或原始日志保存。ADB 自身可能在电脑启动服务或生成调试密钥。使用后可关闭 USB 调试。读数不完整、焦点变化、计数回退、帧表滚动疑似丢帧、格式不符或单次输出超 4 MiB 时可能拒绝本轮。先关闭浮窗，回桌面预热，再试。已用实机帧样本检查解析并抽查一次助手返回桌面。完整交互流程未在实机验证。
 
-The tool reads model, firmware, focus, target process and graphics statistics. It issues no writes, resets, force-stops, playback commands or taps, and saves no raw logs. ADB itself may start a local server or create debugging keys. Disable USB debugging afterwards if desired. Missing data, changed focus, counter resets, suspected buffer loss, unsupported formats or more than 4 MiB per read can invalidate a trial. Dismiss overlays and warm up again. Checked with synthetic tests and real frame statistics including one return from the helper. The full interactive flow has not been tested end to end.
+`frames.py` reads model, firmware, focus, target process and graphics statistics. The new observers also process graphics history, resource pressure, paging, thermal state, filtered performance failures, UID state, CPU counters, freeze flags and wakefulness. They issue no writes, resets, force-stops, playback commands or taps, and save no raw logs. ADB itself may start a local server or create debugging keys. Disable USB debugging afterwards if desired. Missing data, changed focus, counter resets, suspected buffer loss, unsupported formats or more than 4 MiB per read can invalidate a trial. Dismiss overlays and warm up again. Checked with synthetic tests and real frame statistics including one return from the helper. The full interactive flow has not been tested end to end.
 
 1.1.0 会忽略明确无焦点的副显示器，仍要求主屏唯一活动。若副屏也有活动窗口，测试停止。Only explicitly idle secondary displays are ignored. The primary display must have the only active focus.

@@ -1,5 +1,8 @@
 # M8T Toolkit
 
+> [!NOTE]
+> [Download the 1.2.0-beta.1 pre-release](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · [System and app guide](SYSTEM.md#english) · [Cache observations and recovery](../adb/CACHE.md#english). The download list below still points to stable 1.1.0. Earlier results cover widgets and animations. The preview shows a reduction in one cached app's CPU usage. No overall speed increase has been established. The preview APK was built and signature-verified but has not been installed on the test player.
+
 [中文](../README.md) · [Release 1.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0) · [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md)
 
 An independent, offline guide for stock firmware updates, reversible animation controls and performance checks on the Shanling M8T. No root required. The reference player runs Android 13, firmware 1.76.
@@ -17,7 +20,7 @@ An independent, offline guide for stock firmware updates, reversible animation c
 
 If firmware 1.76 or a newer build is installed, skip this update. Do not force a downgrade or reinstallation. Verify the exact model and check the [manufacturer’s download page](https://en.shanling.com/download/123) for eligible updates. The app has a fixed offline reference and cannot detect future releases.
 
-1. Back up important data. If the ADB script saved animation values, restore them before a firmware change. Fully charge the player and keep at least 5 GB of internal space free after copying the file. These precautions combine the [Chinese](https://shanling.com/download/145) and [international](https://en.shanling.com/download/123) instructions.
+1. Back up important data. If the ADB script saved animation values, restore them before a firmware change. If you used the preview's two-minute override, check its value and marker with `cache-check`, then use `cache-restore` on 1.76. The scripts reject unrecognized builds. Fully charge the player and keep at least 5 GB of internal space free after copying the file. These precautions combine the [Chinese](https://shanling.com/download/145) and [international](https://en.shanling.com/download/123) instructions.
 2. For online updates use Wi-Fi and the player’s **Support → Update → Online Update**. Follow the stock prompts. Skip the remaining file steps.
 3. For local updates copy the original Shanling ZIP, without unpacking it, to the root of internal storage. In the app, use **Update → Choose local ZIP**. Select the copy on the player. An optional [desktop checker](../firmware/README.md) works without USB debugging.
 4. A match means that size and SHA-256 agree with the archived international sample. The project computed the digest. It does not establish device eligibility, validate a manufacturer signature or prove that other mirrors are identical. Stop on any mismatch or read failure.
@@ -39,6 +42,7 @@ The first test removed the Apple Music Recently Played widget while keeping the 
 - For slow Home returns, check every desktop page. Optionally remove only the large Recently Played list, usually 4×3. Keep the 4×1 controls. Use Remove and avoid Uninstall. Re-add from the widget picker to undo. Placement may change.
 - Record the three original scales in Status, then adjust them manually under Developer options. To undo, set the three original values individually. Notes are local, separate from ADB backups and lost on uninstall.
 - Optional [ADB commands and recovery](../adb/README.md) require trusted [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and a single authorized USB device. Use `Run-M8T.cmd check`, `firmware` or `status` for read-only diagnostics. Record your values independently. Only `apply` and `restore` write animation settings. The backup in device temporary storage may be lost. Disable debugging when finished.
+- The preview adds `art-check` and `cache-check` for read-only checks. [Cached apps](../adb/CACHE.md#english) use separate commands. `cache-early` opts into the system-wide two-minute delay. This may delay background jobs and notifications. `cache-restore` removes that override and checks the stock delay.
 - [Manual frame tests](../bench/README.md) use Python 3.10+ and ADB. Interactive prompts are in Chinese.
 
 The APK declares no Android permissions. It reads app versions, system values and a user-selected local file. Official links open an external browser. No telemetry or firmware upload. On-device testing covered an in-place companion update and a real stock ZIP match. Animation writes and recovery were tested with mocks. Distribution is under [MIT](../LICENSE) for project code only. No affiliation with Shanling, Apple or Tencent.

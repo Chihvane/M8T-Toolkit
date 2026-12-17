@@ -56,19 +56,102 @@ off() {
 all_off() { off "$x" && off "$y" && off "$z"; }
 
 app() {
+    # Check known packages for user 0, without exporting their installation paths.
+    cmd package path --user 0 "$1" | grep '^package:' >/dev/null || return 0
     dumpsys package "$1" | awk -v label="$2" '
-        BEGIN { ver="?"; art="?"; reason="?" }
-        /versionName=[0-9]/ && ver=="?" {
-            v=$0; sub(/.*versionName=/,"",v)
+        BEGIN { ver="?" }
+        /^[ \t]*versionName=[0-9]/ && ver=="?" {
+            v=$0; sub(/.*versionName=/,"",v); sub(/[ \t].*/,"",v)
             if (v ~ /^[0-9.]+$/ && length(v)<=24) ver=v
         }
-        /^[ \t]*arm64: \[status=/ && art=="?" {
+        /^[ \t]*(arm64|arm):[ \t]*\[status=/ {
+            abi=$1; sub(/:.*/,"",abi)
+            art="?"; reason="?"
             s=$0; sub(/.*\[status=/,"",s); sub(/\].*/,"",s)
-            if (s ~ /^(verify|speed|speed-profile|everything|quicken|run-from-apk|run-from-apk-fallback|unknown)$/) art=s
+            if (s ~ /^(verify|speed|speed-profile|everything|quicken|run-from-apk|run-from-apk-fallback|run-from-apk-vdex-fallback|unknown|space|space-profile|extract)$/) art=s
             r=$0; sub(/.*\[reason=/,"",r); sub(/\].*/,"",r)
-            if (r ~ /^[a-z0-9-]+$/ && length(r)<=30) reason=r
+            if (r ~ /^(first-boot|boot-after-ota|boot-after-mainline-update|post-boot|install|install-fast|install-bulk|install-bulk-secondary|install-bulk-downgraded|install-bulk-secondary-downgraded|bg-dexopt|ab-ota|inactive|cmdline|shared|prebuilt|unknown|vdex)(-dm)?$/) reason=r
+            key="ART(" abi ")=" art " reason=" reason
+            if (!(key in counts)) order[++groups]=key
+            counts[key]++
         }
-        END { printf "%s  version=%s  ART(arm64)=%s  reason=%s\n", label,ver,art,reason }
+        END {
+            printf "%s  version=%s", label, ver
+            if (!groups) printf "  ART=?"
+            for (i=1; i<=groups && i<=6; i++) printf "  %s x%d", order[i],counts[order[i]]
+            if (groups>6) printf "  +%d groups", groups-6
+            print ""
+        }
+    '
+}
+
+policy_value() {
+    # Distinguish absent keys from failed reads and the literal string "null".
+    raw=$(settings get global "$1") || raw=error
+    case "$1:$raw" in
+        always_finish_activities:0|always_finish_activities:1|cached_apps_freezer:enabled|cached_apps_freezer:disabled|cached_apps_freezer:device_default)
+            printf '%s' "$raw"; return ;;
+        *:null)
+            if { settings list global && echo __M8T_LIST_OK__; } | awk -F= -v name="$1" '
+                $1==name { present=1 }
+                $1=="airplane_mode_on" || $1=="device_provisioned" { known=1 }
+                END { exit !($0=="__M8T_LIST_OK__" && known && !present) }
+            '; then printf 'unset'; return; fi ;;
+    esac
+    printf '?'
+}
+
+node() {
+    if IFS= read -r token < "$1"; then
+        case "$2:$token" in
+            gov:walt|gov:schedutil|gov:performance|gov:powersave|gov:ondemand|gov:conservative|gov:userspace)
+                printf '%s' "$token"; return ;;
+            freq:*) case "$token" in ''|*[!0-9]*|?????????*) ;; *) printf '%s' "$token"; return ;; esac ;;
+            cpus:*) case "$token" in ''|*[!0-7,-]*|????????????????*) ;; *) printf '%s' "$token"; return ;; esac ;;
+        esac
+    fi
+    printf '?'
+}
+
+pressure() {
+    awk '$1=="some" && $2 ~ /^avg10=[0-9]+[.][0-9]+$/ {
+        v=substr($2,7); if (v+0<=100 && length(v)<=8) { print v; found=1; exit }
+    } END { exit !found }' "/proc/pressure/$1" || printf '?'
+}
+
+health() {
+    printf '策略 / always_finish_activities=%s  cached_apps_freezer=%s\n' \
+        "$(policy_value always_finish_activities)" "$(policy_value cached_apps_freezer)"
+    dumpsys power | awk '
+        /^[ \t]*Battery saver state machine:/ { scope=4; next }
+        scope>0 {
+            scope--
+            if ($1 ~ /^full=(true|false)$/) full=substr($1,6)
+            if ($1 ~ /^adaptive=(true|false)$/) adaptive=substr($1,10)
+        }
+        END { printf "省电 / Battery saver  full=%s  adaptive=%s\n", (full?full:"?"), (adaptive?adaptive:"?") }
+    '
+    printf 'CPU 分组 / cpuset  top-app=%s  foreground=%s\n' \
+        "$(node /dev/cpuset/top-app/cpus cpus)" "$(node /dev/cpuset/foreground/cpus cpus)"
+    for id in 0 4; do
+        p=/sys/devices/system/cpu/cpufreq/policy$id
+        printf 'policy%s  governor=%s  min/current/max kHz  %s / %s / %s\n' \
+            "$id" "$(node "$p/scaling_governor" gov)" "$(node "$p/scaling_min_freq" freq)" \
+            "$(node "$p/scaling_cur_freq" freq)" "$(node "$p/scaling_max_freq" freq)"
+    done
+    awk '
+        $2 ~ /^[0-9]+$/ && $3=="kB" { mem[$1]=int($2/1024) }
+        END {
+            printf "可用内存 / MemAvailable  %s MiB  SwapFree/Total  %s / %s MiB\n", \
+                (("MemAvailable:" in mem)?mem["MemAvailable:"]:"?"), \
+                (("SwapFree:" in mem)?mem["SwapFree:"]:"?"), (("SwapTotal:" in mem)?mem["SwapTotal:"]:"?")
+        }
+    ' /proc/meminfo
+    printf '压力 / PSI some avg10 (%%)  CPU=%s  memory=%s  IO=%s\n' \
+        "$(pressure cpu)" "$(pressure memory)" "$(pressure io)"
+    dumpsys thermalservice | awk '
+        /^[ \t]*Thermal Status: [0-6]$/ { status=$NF }
+        END { print "系统热状态 / Thermal Status  " (status==""?"?":status) }
     '
 }
 
@@ -107,9 +190,22 @@ firmware() {
 }
 
 report() {
+    health
+    printf '%s\n' '已识别的应用 / Known apps · counts by ART status'
     app com.tencent.qqmusic 'QQ 音乐标准版'
     app com.apple.android.music 'Apple Music'
     app com.android.settings '系统设置'
+    app com.apple.android.music.classical 'Apple Music Classical'
+    app com.spotify.music 'Spotify'
+    app com.aspiro.tidal 'TIDAL'
+    app com.kugou.viper '酷狗蝰蛇'
+    app com.shanling.MusicApp '山灵音乐'
+    app com.tencent.freemusic 'QQ 音乐简洁版'
+    app com.android.chrome 'Chrome'
+    app com.google.android.webview 'Google WebView'
+    app com.android.systemui 'System UI'
+    app com.android.launcher3 'Launcher3'
+    app com.android.documentsui 'DocumentsUI'
     dumpsys appwidget | awk '
         /^[ \t]*Widgets:/ { live=1; sections++; next }
         live && /^[ \t]*Hosts:/ { live=0; complete=1; next }
@@ -127,12 +223,7 @@ report() {
             printf "Launcher3 · Apple Music  最近播放(通常 4×3)=%s  播放控件(通常 4×1)=%s\n", (ok?recent+0:"?"), (ok?play+0:"?")
         }
     '
-    awk '/^MemAvailable:/ && $2 ~ /^[0-9]+$/ {printf "可用内存 / MemAvailable  %d MiB\n", $2/1024}' /proc/meminfo
-    dumpsys thermalservice | awk '
-        /^[ \t]*Thermal Status: [0-6]$/ { status=$NF }
-        END { print "系统热状态 / Thermal Status  " (status==""?"?":status) }
-    '
-    printf '%s\n' '提示  先用 Home 保留 QQ 任务。若有回桌面卡顿，可手动对照移除「最近播放」，保留播放控件。'
+    printf '%s\n' '单次读数不能确定瓶颈。问号表示未知。 / Snapshot only. ? means unknown.'
 }
 
 # The local checksum includes a device/user-specific input. Never print or

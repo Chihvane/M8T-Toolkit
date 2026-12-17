@@ -159,7 +159,7 @@ public final class MainActivity extends Activity {
         }
         progressLabel=null; progressBar=null;
         if (page==0) overview(); else if(page==1) firmware(); else if(page==2) tune(); else verify();
-        label(body,s("独立社区项目  /  1.1.0  ·  离线运行","Independent project  /  1.1.0  ·  Offline"),
+        label(body,s("独立社区项目  /  1.2.0-beta.1  ·  离线运行","Independent project  /  1.2.0-beta.1  ·  Offline"),
             12,PALE,false).setGravity(Gravity.CENTER);
         setContentView(root);
         final ScrollView view=scroll;
@@ -174,6 +174,7 @@ public final class MainActivity extends Activity {
         field(info,s("QQ 音乐标准版","QQ Music"),qq,WHITE);
         field(info,"Apple Music",apple,WHITE);
         if ("?".equals(qq)||"?".equals(apple)) para(info,s("? 表示未安装或版本不可读。","? means missing or unreadable."));
+        button(info,s("查看系统与常用应用","System and apps"),false,v->systemReport());
         LinearLayout panel=card();
         title(panel,s("动画缩放","Animation scales"));
         label(panel,Checks.disabled(current)+s(" / 3 项已确认关闭"," / 3 confirmed off"),14,MINT,true);
@@ -205,6 +206,56 @@ public final class MainActivity extends Activity {
             "Notes are local and lost on uninstall. Returning refreshes the readings."));
         button(panel,s("查看调校步骤","View tuning steps"),true,v->show(2,0));
         button(panel,s("重新读取","Refresh"),false,v->show(0,0));
+    }
+    private void systemReport() {
+        ScrollView list=new ScrollView(this);
+        LinearLayout p=group(null,false);
+        p.setPadding(d(22),d(10),d(22),d(12));
+        list.addView(p,-1,-2);
+        ActivityManager.MemoryInfo mem=new ActivityManager.MemoryInfo();
+        try {
+            getSystemService(ActivityManager.class).getMemoryInfo(mem);
+            field(p,s("可用 / 总内存","Free / total RAM"),
+                String.format(Locale.ROOT,"%.1f / %.1f GiB",mem.availMem/1073741824.0,mem.totalMem/1073741824.0),
+                mem.lowMemory?GOLD:MINT);
+            if (mem.lowMemory) para(p,s("系统报告内存紧张。先完成正在进行的任务再测试。","Android reports low memory. Finish active tasks before testing."));
+        } catch (RuntimeException e) { para(p,s("无法读取内存状态","Memory reading unavailable")); }
+        try {
+            PowerManager power=getSystemService(PowerManager.class);
+            int level=power.getCurrentThermalStatus();
+            String[] labels=zh?new String[]{"正常","轻微","中等","严重","临界","紧急","即将关机"}:
+                new String[]{"None","Light","Moderate","Severe","Critical","Emergency","Shutdown"};
+            field(p,s("温控等级","Thermal status"),
+                level>=0 && level<labels.length?labels[level]+" · "+level:"?",level==0?MINT:GOLD);
+            boolean saving=power.isPowerSaveMode();
+            field(p,s("省电模式","Battery saver"),saving?s("开启","On"):s("关闭","Off"),saving?GOLD:WHITE);
+            if (level>=2) para(p,s("暂停性能测试，等温控恢复后再比较。","Pause testing until the device cools down."));
+        } catch (RuntimeException e) { para(p,s("无法读取电源状态","Power status unavailable")); }
+        try {
+            String finish=Settings.Global.getString(getContentResolver(),"always_finish_activities");
+            if ("1".equals(finish)) label(p,s("开发者选项已开启「不保留活动」，离开页面可能触发重建。",
+                "Don't keep activities is on. Leaving a screen may force recreation."),14,GOLD,true);
+        } catch (SecurityException ignored) {}
+        title(p,s("音乐与流媒体","Music and streaming"));
+        String[][] rows={
+            {s("山灵音乐","Shanling Music"),"com.shanling.MusicApp"},
+            {"Apple Music",APPLE},{"Apple Classical","com.apple.android.music.classical"},
+            {"TIDAL","com.aspiro.tidal"},{"Spotify","com.spotify.music"},
+            {s("酷狗蝰蛇","Viper HiFi"),"com.kugou.viper"},
+            {s("QQ 音乐","QQ Music"),QQ},{s("QQ 音乐简洁版","QQ Music Lite"),"com.tencent.freemusic"},
+            {"Chrome","com.android.chrome"},{"WebView","com.google.android.webview"},
+            {s("系统设置","Settings"),"com.android.settings"},{"Launcher3","com.android.launcher3"},
+            {"System UI","com.android.systemui"},{"DocumentsUI","com.android.documentsui"}
+        };
+        for (int i=0;i<rows.length;i++) {
+            if (i==8) title(p,s("常用组件","System components"));
+            String version=installed(rows[i][1]);
+            field(p,rows[i][0],version,"?".equals(version)?PALE:WHITE);
+        }
+        para(p,s("仅列版本，? 表示未安装或不可读。此页每次打开时读取一次。查看 ART 编译状态与历史慢帧需电脑工具。",
+            "Versions only. ? means absent or unreadable. Reopen for a new snapshot. ART and historical frames require the PC tools."));
+        new AlertDialog.Builder(this).setTitle(s("系统与应用","System and apps")).setView(list)
+            .setPositiveButton(android.R.string.ok,null).show();
     }
     private void firmware() {
         Firmware.Device device=Firmware.device(Build.MODEL,Build.DEVICE,Build.VERSION.SDK_INT,Build.DISPLAY);
@@ -339,6 +390,10 @@ public final class MainActivity extends Activity {
         worker.start();
     }
     private void tune() {
+        LinearLayout common=card();
+        title(common,s("先检查全机状态","Start with the system"));
+        para(common,s("多个应用一起变慢时，先核对温控、省电与可用内存。暂停批量安装或媒体扫描后，在相同页面重试。避免频繁清后台。","For simultaneous slowdowns check thermal state, power saver and memory. Compare again after bulk installs or scans finish. Avoid repeated task clearing."));
+        button(common,s("查看系统与常用应用","System and apps"),false,v->systemReport());
         LinearLayout task=card();
         title(task,s("01   保留 QQ 音乐任务","01   Keep the QQ task"));
         para(task,s("用标准版即可。短时切换时，先回 QQ 首页，再按系统 Home。避免划掉 QQ 卡片或清理全部，桌面可能强停应用，下次要重新加载。长时间闲置时留意耗电。",
@@ -377,7 +432,7 @@ public final class MainActivity extends Activity {
         para(pc,"github.com/Chihvane/M8T-Toolkit");
         button(pc,s("复制无标识摘要","Copy summary without IDs"),false,v->{
             read();
-            String summary="M8T Toolkit 1.1.0\nReference build match = "+matched+
+            String summary="M8T Toolkit 1.2.0-beta.1\nReference build match = "+matched+
                 "\nQQ Music = "+qq+"\nApple Music = "+apple+
                 "\nWindow / Transition / Animator = "+String.join(" / ",current);
             ClipboardManager c=getSystemService(ClipboardManager.class);

@@ -2,9 +2,12 @@
   <img src="docs/mark.svg" width="68" height="68" alt="">
   <h1>M8T Toolkit · 山灵 M8T 流畅助手</h1>
   <p>原厂固件升级向导 · 离线验包 · 可回滚调校 · 帧耗时复测</p>
-  <p><strong>助手 v1.1.0</strong>　/　Android 13　/　参考固件 V1.76　/　MIT</p>
-  <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0"><strong>下载助手与工具包</strong></a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
+  <p><strong>助手 1.2.0-beta.1 预览版</strong>　/　Android 13　/　参考固件 V1.76　/　MIT</p>
+  <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1"><strong>下载 1.2 预览版</strong></a>　·　<a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0">稳定版 1.1.0</a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
 </div>
+
+> [!NOTE]
+> [系统与多应用指南 · 1.2 预览版](docs/SYSTEM.md)　查看系统负载、五款应用的启动记录、[缓存进程策略与恢复](adb/CACHE.md)和[单应用编译](adb/ART.md)。首页图表来自先前的桌面和动画调整，本次新增功能尚无整机提速结论。
 
 **先看 M8T 的固件版本。** 已经是 V1.76 的用户可以直接做下方调校。旧版本用户请先在山灵「技术支持」中查看可用更新。助手支持中英文界面，可离线使用，无需 Root。
 
@@ -12,6 +15,14 @@
 > **只有山灵原厂固件 ZIP 可供本地升级。** GitHub 的 APK 用于安装助手，工具包 ZIP 需要在电脑解压。请勿把工具包或 Source code 压缩包交给播放器的升级程序。
 
 ## 下载
+
+### 1.2.0-beta.1 预览版
+
+[播放器 APK](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/M8T-Toolkit-1.2.0-beta.1.apk) · [电脑工具包 ZIP](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/M8T-Toolkit-1.2.0-beta.1.zip) · [SHA-256](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/SHA256SUMS-v1.2.0-beta.1.txt)
+
+APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记请先另记，回装低版本可能需要卸载。缓存策略可以撤回，单次画像编译不能保证逐字节恢复。预览版 APK 已验证签名和构建，尚未实机安装。
+
+### 稳定版 1.1.0 与原厂固件
 
 | 想做什么 | 选择文件或入口 | 在哪里使用 |
 | --- | --- | --- |
@@ -24,11 +35,16 @@
 
 | 遇到的问题 | 先做一件事 | 怎样恢复 |
 | --- | --- | --- |
+| 停播后切换到其他应用，熄屏仍有耗电 | 预览版可[观察缓存进程](adb/CACHE.md)。仅对确有持续 CPU 消耗且已进入缓存的情况考虑两分钟策略 | `cache-restore`。该策略影响全机，后台通知或任务可能延迟 |
 | 从设置或音乐应用回桌面时顿一下 | 如果桌面有 Apple Music「最近播放」大列表，长按外缘拖到「移除」。保留 4×1 播放控件，避免点到「卸载」 | 长按桌面空白处，从小组件重新添加。原空页和位置可能变化 |
 | QQ 音乐打开后几秒特别卡 | 保留标准版和当前布局。短时离开从 QQ 首页按 Home，避免划掉 QQ 卡片或清理全部造成重新冷启动 | 无设置变化。长时间保留服务可能增加耗电 |
 | 切换应用时动画拖得很长 | 在助手「概览」记下三项原值，按「调校」指引关闭窗口、过渡和动画程序时长缩放 | 手动改回记录值。使用脚本调整的用户用 `restore` 恢复 |
 
 ### 单台 M8T 实测
+
+**1.2 预览版新增实测。** Apple Music Classical 已退到缓存仍占用约 27%–29% 单核。缩短系统等待后，冻结期间连续 32 秒未增加 CPU 时间。原进程正常切回，耗时 261 ms，原设置下两次为 218 和 277 ms。这个结果仅验证特定后台负载下降。[测量和限制](adb/CACHE.md) · [五款应用启动记录](docs/SYSTEM.md)
+
+以下为早期桌面与动画对照，分别测量不同操作。
 
 ![在同一固件下，桌面最慢帧耗时缩短 73.3%，热切回 QQ 动画时间缩短 26.6%，QQ 回桌面动画时间缩短 78.0%](docs/results.svg)
 
@@ -63,15 +79,19 @@
 | `.\Run-M8T.cmd status` | 查看并另存当前三项动画值和备份状态 |
 | `.\Run-M8T.cmd apply` | **可选写入**，先备份再关闭三项全局动画，已关闭则跳过 |
 | `.\Run-M8T.cmd restore` | **恢复原值**，成功核对后删除脚本备份 |
+| `.\Run-M8T.cmd art-check` | 1.2 预览版。只读检查八款播放器的编译状态 |
+| `.\Run-M8T.cmd cache-check` | 1.2 预览版。只读查询全局缓存进程冻结等待与恢复标记 |
+| `.\Run-M8T.cmd cache-early` | **可选系统写入**，将符合条件的进程等待缩短为两分钟，可能延迟后台任务和通知。请先读[风险与条件](adb/CACHE.md) |
+| `.\Run-M8T.cmd cache-restore` | **恢复缓存策略**，仅撤销对应的两分钟覆盖值，核对系统恢复十分钟等待 |
 
-macOS / Linux 从项目根目录执行 `adb -d shell -T sh -s -- check < adb/m8t.sh`。替换 `check` 可选其他模式。脚本只支持指定机型、1.76、Android 13、主用户和普通 ADB shell。用完可关闭 USB 调试。
+macOS / Linux 从项目根目录执行 `adb -d shell -T sh -s -- check < adb/m8t.sh`。前五项使用 `m8t.sh`。另见[缓存进程策略](adb/CACHE.md)和[单应用编译](adb/ART.md)。脚本只支持指定机型、1.76、Android 13、主用户和普通 ADB shell。用完可关闭 USB 调试。
 
 > [!WARNING]
-> 先另记三个原值。ADB 备份放在设备临时目录，可能被清理。升级系统前请恢复脚本所改的动画。助手内笔记和 ADB 备份相互独立，卸载助手会删除笔记。若中断，先看 [恢复与异常处理](adb/README.md)。
+> 先另记三个原值。ADB 备份放在设备临时目录，可能被清理。升级系统前请在原固件恢复脚本所改的动画。使用过两分钟策略时先执行 `cache-check`，确认本工具的覆盖值与标记后执行 `cache-restore`。新固件可能不符合脚本机型检查。助手内笔记和 ADB 备份相互独立，卸载助手会删除笔记。若中断，先看[动画恢复](adb/README.md)和[缓存策略恢复](adb/CACHE.md)。
 
 ## 验证、隐私与参与
 
-- 助手未声明 Android 权限。只读取系统版本、两款播放器应用版本、动画、电量、空间，以及你通过系统选择器指定的文件。官网链接交给外部浏览器。验包不解压、不上传。
+- 助手未声明 Android 权限。1.2 预览版按清单查询 14 款应用和系统组件的版本，显示温控、省电、可用内存、系统版本、动画、电量及空间。验包仅读取通过系统选择器指定的文件，不解压、不上传。官网链接交给外部浏览器。
 - 已在参考机验证助手从 1.0.0 升到 1.1.0、选择约 1.27 GB 原厂 ZIP 并匹配摘要。系统固件未刷写。动画写入和恢复使用模拟测试。详见[验证记录](docs/EVIDENCE.md)。
 - [构建与贡献指南](CONTRIBUTING.md) · [提交问题](https://github.com/Chihvane/M8T-Toolkit/issues/new/choose) · [MIT 许可](LICENSE)。独立社区项目，与山灵、腾讯和 Apple 无隶属关系。许可仅覆盖项目原创内容。
 

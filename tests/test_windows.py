@@ -93,6 +93,21 @@ class WindowsLauncher(unittest.TestCase):
         self.invoke(["status"], expected=17, rc=17)
         self.sent("status")
 
+    def test_separate_scripts(self):
+        self.stub(self.tools)
+        self.invoke(["cache-check"],expected=2)
+        self.assertFalse(self.args_file.exists())
+        for tool,actions in (("cache",("check","early","restore")), ("art",("check",))):
+            self.script=self.folder / "adb" / (tool+".sh")
+            shutil.copyfile(ROOT / "adb" / (tool+".sh"),self.script)
+            for action in actions:
+                output=self.invoke([tool+"-"+action])
+                self.sent(action)
+                self.assertNotIn(b"system animations",output)
+        for action in ("cache-apply","early","art-optimize","cache-restore extra"):
+            self.invoke([action],expected=2)
+            self.assertFalse(self.args_file.exists())
+
     def test_missing_or_bad_input(self):
         self.assertIn(b"Missing adb.exe", self.invoke(["check"], expected=2))
         self.stub(self.tools)

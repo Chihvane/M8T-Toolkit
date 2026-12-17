@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.m8tcommunity.smooth" android:versionCode="2" android:versionName="1.1.0">
+    package="org.m8tcommunity.smooth" android:versionCode="3" android:versionName="1.2.0-beta.1">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="33" />
     <queries>
         <package android:name="com.tencent.qqmusic" />
         <package android:name="com.apple.android.music" />
+        <package android:name="com.apple.android.music.classical" />
+        <package android:name="com.aspiro.tidal" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.kugou.viper" />
+        <package android:name="com.shanling.MusicApp" />
+        <package android:name="com.tencent.freemusic" />
+        <package android:name="com.android.chrome" />
+        <package android:name="com.google.android.webview" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.android.launcher3" />
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.documentsui" />
     </queries>
     <application android:label="@string/title" android:icon="@drawable/wave"
         android:allowBackup="false" android:usesCleartextTraffic="false"

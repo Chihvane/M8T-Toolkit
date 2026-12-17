@@ -29,6 +29,10 @@
 !/docs/measurements/
 !/docs/measurements/evidence.csv
 !/docs/measurements/verify.py
+!/docs/measurements/system.csv
+!/docs/measurements/launch.csv
+!/docs/measurements/cache.csv
+!/docs/measurements/system.py
 !/docs/*.svg
 !/CHANGELOG.md
 !/CONTRIBUTING.md

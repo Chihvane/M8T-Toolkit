@@ -130,7 +130,7 @@ def parse(text, package):
         frames = frame_rows(block)
     else:
         lines = re.findall(r'(?m)^\s*HISTOGRAM:[ \t]*(.*)$', head)
-        require(len(lines) == 1, 'QQ 主进程没有唯一耗时直方图。')
+        require(len(lines) == 1, '应用主进程没有唯一耗时直方图。')
         for item in lines[0].split():
             m = re.fullmatch(r'([0-9]{1,6})ms=([0-9]{1,12})', item)
             require(m and int(m[1]) not in hist, '直方图格式异常。')

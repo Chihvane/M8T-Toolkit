@@ -18,7 +18,12 @@ FAKE_ID = "11223344aa55bb66"
 # Match Android's settings, cmd and dumpsys output structure using synthetic data.
 MOCK = r"""
 id() { echo "$uid_fake"; }
-cmd() { [ "$*" = "activity get-current-user" ] && echo "$user_fake"; }
+cmd() {
+    if [ "$*" = "activity get-current-user" ]; then echo "$user_fake"; return; fi
+    [ "$1 $2 $3 $4" = 'package path --user 0' ] || return 1
+    [ "$5" != com.aspiro.tidal ] || return 1
+    echo 'package:/private/do-not-print/base.apk'
+}
 getprop() {
     case "$1" in
         ro.product.model) echo "$model_fake" ;;
@@ -38,9 +43,14 @@ stat() {
 settings() {
     case "$*" in
         '--user 0 get secure android_id') echo "$android_fake"; return 0 ;;
+        'get global always_finish_activities')
+            if [ "$policy_fake" = failed ]; then return 1; fi
+            echo "$policy_fake"; return 0 ;;
+        'get global cached_apps_freezer') echo "$freeze_fake"; return 0 ;;
         'list global')
             echo 'airplane_mode_on=0'
             echo 'private_key=do-not-print'
+            if [ "$policy_literal" = yes ]; then echo 'always_finish_activities=null'; fi
             if [ "$literal_fake" = yes ]; then echo 'animator_duration_scale=null'; fi
             return 0 ;;
     esac
@@ -73,6 +83,24 @@ settings() {
 }
 dumpsys() {
     case "$1 $2" in
+        'power ')
+            echo 'full=true'
+            if [ "$power_fake" = yes ]; then
+                echo 'Battery saver state machine:'
+                echo '  Enabled=true'
+                echo '    full=false'
+                echo '    adaptive=true (advertise=true)'
+            fi
+            ;;
+        'package com.spotify.music')
+            echo '   versionName=9.0.1'
+            echo '     path: /do-not-print/base.apk'
+            echo '      arm64: [status=speed-profile] [reason=install-dm]'
+            echo '      arm: [status=verify] [reason=install]'
+            echo '     path: /do-not-print/split.apk'
+            echo '      arm64: [status=speed-profile] [reason=install-dm]'
+            echo '      arm: [status=do-not-print] [reason=do-not-print]'
+            ;;
         'package com.tencent.qqmusic')
             echo '    versionName=21.0.7.3'
             echo '      arm64: [status=speed-profile] [reason=bg-dexopt]'
@@ -119,9 +147,12 @@ class Script(unittest.TestCase):
             ("PATH=/system/bin:/system/xbin", "PATH=/usr/bin:/bin"),
             ("dir=/data/local/tmp/m8t-animations-v1", "dir=./state"),
             ("/proc/meminfo", "./meminfo"),
+            ("/proc/pressure/", "./pressure/"),
+            ("/sys/devices/system/cpu/cpufreq/", "./cpu/"),
+            ("/dev/cpuset/", "./cpuset/"),
             ('main "$@" </dev/null 2>/dev/null', MOCK + '\nmain "$@" </dev/null'),
         ):
-            self.assertEqual(src.count(old), 1)
+            self.assertEqual(src.count(old), 2 if old == "/dev/cpuset/" else 1, old)
             src = src.replace(old, new)
         self.assertNotIn("/data/local/tmp/", "\n".join(
             line for line in src.splitlines() if not line.startswith("#")))
@@ -147,7 +178,8 @@ class Script(unittest.TestCase):
         env.update(model_fake="Shanling M8T", device_fake="Shanling_M8T", uid_fake="2000",
                    sdk_fake="33", fw_fake="1.76", user_fake="0", android_fake=FAKE_ID,
                    directory_fake="2000:700", file_fake="2000:600:1", literal_fake="no",
-                   fail_value="0.0", fail_key="", fake_fault="", widgets_fake="full")
+                   fail_value="0.0", fail_key="", fake_fault="", widgets_fake="full",
+                   policy_fake="null", freeze_fake="null", policy_literal="no", power_fake="yes")
         env.update(overrides)
         res = subprocess.run([str(SHELL), "-s", "--", *args], input=self.source.encode("utf-8"),
                              cwd=self.root, env=env, capture_output=True, timeout=15)
@@ -177,6 +209,45 @@ class Script(unittest.TestCase):
         self.run_script("status")
         self.run_script("restore", ok=False)
         self.assertFalse(self.backup.parent.exists())
+        self.assertFalse(self.log.exists())
+
+    def test_app_aggregate(self):
+        summary = self.run_script("check")
+        self.assertNotIn("TIDAL", summary)
+        self.assertEqual(summary.count("  version="), 13)
+        for text in ("Spotify  version=9.0.1", "ART(arm64)=speed-profile reason=install-dm x2",
+                     "ART(arm)=verify reason=install x1", "ART(arm)=? reason=? x1",
+                     "Launcher3  version=?  ART=?", "Google WebView", "DocumentsUI"):
+            self.assertIn(text, summary)
+        self.assertFalse(self.log.exists())
+
+    def test_system_readings(self):
+        for name, value in {
+            "meminfo": "MemAvailable: 1024 kB\nSwapFree: 0 kB\nSwapTotal: 3145728 kB",
+            "pressure/cpu": "some avg10=2.31 avg60=1.21 total=109",
+            "pressure/memory": "some avg10=0.00 avg60=0.11 total=1",
+            "pressure/io": "some avg10=101.42",
+            "cpuset/top-app/cpus": "0-7", "cpuset/foreground/cpus": "0-3,6",
+            "cpu/policy0/scaling_governor": "walt", "cpu/policy0/scaling_min_freq": "614400",
+            "cpu/policy0/scaling_cur_freq": "1804800", "cpu/policy4/scaling_governor": "do-not-print",
+        }.items():
+            dest = self.root / name
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            dest.write_bytes((value + "\n").encode("ascii"))
+        summary = self.run_script("check", policy_fake="1", freeze_fake="disabled")
+        for text in ("always_finish_activities=1", "cached_apps_freezer=disabled",
+                     "full=false  adaptive=true", "governor=walt", "614400 / 1804800 / ?",
+                     "policy4  governor=?", "top-app=0-7  foreground=0-3,6",
+                     "CPU=2.31  memory=0.00  IO=?", "SwapFree/Total  0 / 3072 MiB"):
+            self.assertIn(text, summary)
+        self.assertFalse(self.log.exists())
+
+    def test_unknown_policy(self):
+        summary = self.run_script("check", power_fake="no")
+        self.assertIn("always_finish_activities=unset  cached_apps_freezer=unset", summary)
+        self.assertIn("full=?  adaptive=?", summary)
+        for env in (dict(policy_fake="failed"), dict(policy_fake="do-not-print"), dict(policy_literal="yes")):
+            self.assertIn("always_finish_activities=?", self.run_script("check", **env))
         self.assertFalse(self.log.exists())
 
     def test_widget_section_boundaries(self):

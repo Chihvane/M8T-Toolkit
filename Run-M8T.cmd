@@ -15,11 +15,28 @@ if /i "%~1"=="firmware" set "action=firmware"
 if /i "%~1"=="status" set "action=status"
 if /i "%~1"=="apply" set "action=apply"
 if /i "%~1"=="restore" set "action=restore"
+set "tool=m8t"
+if /i "%~1"=="cache-check" (
+    set "tool=cache"
+    set "action=check"
+)
+if /i "%~1"=="cache-early" (
+    set "tool=cache"
+    set "action=early"
+)
+if /i "%~1"=="cache-restore" (
+    set "tool=cache"
+    set "action=restore"
+)
+if /i "%~1"=="art-check" (
+    set "tool=art"
+    set "action=check"
+)
 if not defined action goto usage
 
-set "script=%~dp0adb\m8t.sh"
+set "script=%~dp0adb\%tool%.sh"
 if not exist "%script%" (
-    echo Missing adb\m8t.sh. Extract the entire toolkit before running.
+    echo Missing adb\%tool%.sh. Extract the entire toolkit before running.
     goto done
 )
 set "adb=%~dp0platform-tools\adb.exe"
@@ -40,20 +57,24 @@ set "ERRORLEVEL="
 set "savedCP="
 for /f "tokens=2 delims=:." %%C in ('%SystemRoot%\System32\chcp.com') do set "savedCP=%%C"
 if defined savedCP "%SystemRoot%\System32\chcp.com" 65001 >nul
-echo M8T Toolkit - %action% via USB
+echo M8T Toolkit - %tool% %action% via USB
 if "%action%"=="apply" echo Turning off three system animations. Keep the original values for restore.
-if "%action%"=="restore" echo Restoring three system animations from the on-device backup.
+if "%tool%"=="cache" if "%action%"=="early" echo Shortening the system cached app delay. Background jobs and notifications may be delayed.
+if "%tool%"=="cache" if "%action%"=="restore" echo Restoring the stock cached app delay.
+if "%tool%"=="m8t" if "%action%"=="restore" echo Restoring three system animations from the on-device backup.
 "%adb%" -d shell -T sh -s -- %action% < "%script%"
 set "result=%errorlevel%"
 if defined savedCP "%SystemRoot%\System32\chcp.com" %savedCP% >nul
 if not "%result%"=="0" (
     echo Command failed. Check the messages above and connect only one authorized M8T.
-    echo If interrupted during a change, inspect Run-M8T.cmd status before retrying.
+    if "%tool%"=="cache" echo Check Run-M8T.cmd cache-check and adb\CACHE.md for recovery.
+    if "%tool%"=="m8t" echo Inspect Run-M8T.cmd status before retrying animation changes.
 )
 goto done
 
 :usage
 echo Usage: Run-M8T.cmd [check ^| firmware ^| status ^| apply ^| restore]
+echo        Run-M8T.cmd [cache-check ^| cache-early ^| cache-restore ^| art-check]
 :done
 if defined waitForKey pause
 exit /b %result%

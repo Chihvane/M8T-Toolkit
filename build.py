@@ -11,7 +11,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / "app"
 OUT = ROOT / "dist"
-NAME = "M8T-Toolkit-1.1.0"
+NAME = "M8T-Toolkit-1.2.0-beta.1"
 
 
 def run(*args, capture=False):

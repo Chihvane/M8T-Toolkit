@@ -2,6 +2,14 @@
 
 助手版本与播放器的固件版本分别编号。The toolkit and device firmware have independent version numbers.
 
+## [1.2.0-beta.1](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · 预发布 / Pre-release
+
+- [系统与应用](docs/SYSTEM.md)显示温控、省电、可用内存和 14 项应用与组件版本。System status and a bounded list of app and component versions.
+- 电脑端可读 CPU 策略、资源压力、历史帧统计及单应用观察窗口。Read CPU policy, pressure, graphics history and manual app samples on a computer.
+- [单应用 ART](adb/ART.md)默认只读。仅显式请求时允许为符合条件的一款应用请求画像编译，无法精确回退。Single-app profile compilation is opt-in and has no exact rollback.
+- [全机缓存进程等待策略](adb/CACHE.md)允许单独检查、尝试两分钟等待及恢复。Separate, opt-in cached app delay and recovery.
+- 未包含系统镜像、厂商文件或刷写功能。No firmware image, vendor files or flashing support.
+
 ## [1.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0)
 
 ### 新增 · Added
