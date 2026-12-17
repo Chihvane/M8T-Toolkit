@@ -2,6 +2,8 @@
 
 **Preview branch tools** · [App launch history](../bench/LAUNCH.md#english) · [Firmware and background CPU check](../adb/CHECK.md#english) · [Player idle CPU and freezing](../bench/IDLE.md#english) · [Download branch source](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip). Read recent first displays, sample background load or check whether a stopped player's processes actually freeze. All three checks work over USB without opening apps. Download the source separately from the existing APK and toolkit ZIP.
 
+[**M8T Frame Lab 0.2.0 · optional standalone APK**](../bench/cores/README.md#english) compares four CPU policies on a synthetic list. Restricting the test UI thread to big cores reduced median work time from 9.72 to 5.57 ms. Missed deadlines changed from 1/192 to 0/192 across four runs, then from 1/48 to 2/48 in a separate check. This single-device test affects only its own process.
+
 > [!NOTE]
 > [Download the 1.2.0-beta.1 pre-release](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1) · [System and app guide](SYSTEM.md#english) · [Cache observations and recovery](../adb/CACHE.md#english). The download list below still points to stable 1.1.0. Earlier results cover widgets and animations. The preview shows a reduction in one cached app's CPU usage. No overall speed increase has been established. On an M8T running V1.76, we performed a clean installation, verified the installed APK digest, tested cold launches and uninstalled the preview. We have not tested an upgrade from 1.1.0 to the preview.
 

@@ -1,5 +1,7 @@
 # M8T 桌面与 QQ 帧检测 / M8T frame checks
 
+[Frame Lab · 独立 APK](cores/README.md) 用模拟列表测主线程和四个工作线程。实际应用仍用下方电脑工具测量。See the [standalone CPU and frame experiment](cores/README.md#english) for the synthetic workload.
+
 开发者可另看[定时线程池独立实验](timers/README.md)和匿名样本。See the [standalone timer benchmark](timers/README.md#english) for reproducible developer tests.
 
 1.2 预览版新增[多应用测量说明](../docs/SYSTEM.md)。See [system and app testing](../docs/SYSTEM.md#english) for the 1.2 preview.

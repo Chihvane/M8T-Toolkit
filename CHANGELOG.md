@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- [M8T Frame Lab 0.2.0](bench/cores/README.md) 为独立实验 APK。附四种线程分配的帧统计、8 次设置启动对照、可选 DEX 采样器源码和离线复算。原助手及固件保持不变。
+- [M8T Frame Lab 0.2.0](bench/cores/README.md#english) adds a separate opt-in benchmark, frame aggregates, eight Settings launches, DEX sampler source and offline checks. Existing toolkit packages and firmware are unchanged.
+
 - 新增[停播后 CPU 检查](bench/IDLE.md)，分别显示主进程、其他进程的区间占用和冻结状态。附 QQ 音乐单机记录。保留既有缓存设置和发行包。
 - [Player idle check](bench/IDLE.md#english) separates main and companion CPU usage from point-in-time freeze flags. Includes a single-device QQ Music case study. No changes to the cache preset or release assets.
 

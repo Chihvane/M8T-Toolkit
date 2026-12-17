@@ -90,6 +90,13 @@ python -B -X utf8 bench/app_window.py com.apple.android.music
 
 动画实验从桌面点击图标，按 Home 返回，原设置为窗口及过渡 1 倍、Animator 未写入。顺序为原设置、0.5 倍、0.5 倍、原设置。计时从系统启动标记到最后一次动画结束，不能代表页面可操作时间。桌面编译实验两档都在重启桌面、舍弃首次标记不全的返回并预热后测量。样本有限，不能推算其他应用、设备或固件更新的收益。
 
+## 固件调度与应用卡顿
+
+[Frame Lab](../bench/cores/README.md) 是独立测试应用。四次设置冷启动都观察到活跃大核从 2 个增至 4 个。系统允许某个线程用 0–7 核，不表示八个核都在执行该线程。模拟列表的固定计算在大核上耗时更短，超时帧数却没有稳定改善。因此这里保留原调度策略。
+
+- **播放器用户**　回切慢时先查[首次显示和进程记录](../bench/LAUNCH.md)。已有进程回到前台后还卡，优先用 `app_window.py` 对照同一页的长帧。停播后发热再查[进程负载](../bench/IDLE.md)。有前台播放服务的进程通常不符合缓存冻结条件。
+- **固件维护者**　比较默认启动策略和短时前台加速时，建议同时记录主线程实际执行核心、可运行等待时间、首帧后的超时帧和后台吞吐。把真实播放中断和温升列为回退条件。请将系统设置、原生播放器和第三方播放器分开比较。
+
 ## 哪些操作会改变设备
 
 [全机缓存进程策略](../adb/CACHE.md)是独立实验。它只缩短符合条件的进程被系统冻结前的等待，可能推迟后台任务和通知。请先读恢复说明。助手 APK 不执行任何 ADB 命令。
@@ -99,6 +106,10 @@ python -B -X utf8 bench/app_window.py com.apple.android.music
 [单应用画像编译](../adb/ART.md)需要另行明确执行，且仅限通过检查的一个包。请先正常使用应用，等待空闲。不要批量编译。**原画像与编译文件无法精确回滚。** 需完整保留时只用检查功能。若从 `verify` 变成 `speed-profile`，仍需复测。
 
 ## English
+
+The separate [Frame Lab experiment](../bench/cores/README.md#english) observed two to four active big cores during four Settings launches. CPU eligibility alone cannot show where a thread ran. The synthetic workload finished calculations faster on big cores without a consistent reduction in missed deadlines. We kept the default scheduling policy.
+
+For slow returns, check [launch history](../bench/LAUNCH.md#english) first. If the process survived, measure the same page with `app_window.py`. For heat after playback, [check individual processes](../bench/IDLE.md#english). Firmware maintainers evaluating a short foreground boost should capture actual CPU placement, runnable wait, missed deadlines after first display and worker throughput. Check audio continuity and heat separately for Settings, the stock player and third-party players.
 
 [Earlier single-device trials](measurements/system.csv) can be checked with `python docs/measurements/system.py`. Settings cold starts averaged 581.33 → 549.33 ms with full compilation, at an extra 13.70 MiB PSS. Apple Music 7.0.3 took 1,366 → 1,460 ms and used 67.15 MiB more. The launcher's jank ratio also failed to improve. Apple Music and Launcher3 were restored. In a separate test, halving all animation durations shortened transitions into an already running Apple Music by 33.3% and back to Home by 37.1%. The latter contrast used just two trials per condition. These are animation timings, and none of these historical measurements quantify benefits of this preview or a firmware change.
 

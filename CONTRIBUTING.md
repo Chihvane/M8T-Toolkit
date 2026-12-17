@@ -8,6 +8,8 @@ Report the exact model, OS, app version, steps, sample counts and recovery statu
 
 ## 构建 · Build
 
+[Frame Lab 独立构建与实测](bench/cores/README.md) · [Build the standalone Frame Lab](bench/cores/README.md#english).
+
 要求 Python 3.10+、JDK 17 或 21、Android SDK Platform 33 和 Build-Tools 34.0.0。设置 `ANDROID_HOME`，或向 `build.py` 传入 `--sdk`。使用 JDK 21 验证了发布版。构建脚本离线运行，生成未签名 APK，执行 Java 断言并检查清单、入口和对齐。
 
 Use Python 3.10+, JDK 17 or 21, Android SDK Platform 33 and Build-Tools 34.0.0. Set `ANDROID_HOME` or pass `--sdk`. Releases were tested on JDK 21. The offline build outputs an unsigned APK under `dist/` and runs checks for Java logic, manifest, entry point and alignment.
@@ -20,6 +22,8 @@ python -B -X utf8 bench/test_system.py
 python -B -X utf8 bench/test_launch_history.py
 python -B -X utf8 bench/test_player_idle.py
 python -B -X utf8 bench/timers/verify.py
+python -B -X utf8 bench/cores/verify.py
+python -B -X utf8 bench/test_cores.py
 python -B -X utf8 adb/test_m8t.py
 python -B -X utf8 adb/test_art.py
 python -B -X utf8 adb/test_cache.py
