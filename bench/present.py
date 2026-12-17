@@ -7,7 +7,7 @@ import re
 from statistics import median
 import time
 
-from frames import focus, require
+from frames import Invalid, focus, require
 
 NS = 1_000_000
 SENTINEL = 2**63 - 1
@@ -138,7 +138,7 @@ def stats(before, after, previous, current):
                 late=sum(late), known=len(late), spaced=spaced, first_late=first_late)
 
 
-def measure(read, package, move):
+def measure(read, package, move, *, cpu=False):
     require(re.fullmatch(r'[A-Za-z0-9_.]{1,100}', package), '包名不兼容')
     focus(read, package)
     command = 'dumpsys gfxinfo ' + package + ' framestats'
@@ -149,22 +149,41 @@ def measure(read, package, move):
     time.sleep(.35)
     start = layer(read(query))
     require(probe == start, '此页仍在更新，请停在静止列表，避开动态封面或计时器')
+    if cpu:
+        import cluster
+        counters = '主线程 CPU 计数不可用，保留独立的显示统计。'
+        try:
+            initial = cluster.sample(read, package, before.pid)
+        except (Invalid, OSError):
+            initial = None
+        focus(read, package)
     move()
+    if cpu and initial is not None:
+        try:
+            final = cluster.sample(read, package, before.pid)
+            counters = cluster.summary(initial, final)
+        except (Invalid, OSError):
+            pass
     focus(read, package)
     after = window(read(command), package)
     current = layer(read(query))
     focus(read, package)
-    return stats(before, after, start, current)
+    report = stats(before, after, start, current)
+    if cpu:
+        report['cpu'] = counters
+    return report
 
 
-def manual(read, package, name):
+def manual(read, package, name, *, cpu=False):
     input('打开应用可能自动续播。请先放好耳机或音响，确认停播，在 ' + name + ' 打开静止的长列表，保持亮屏，准备好后在电脑按回车。')
 
     def swipe():
         print('现在连续滑动一次，约一秒，停手后保持页面不动。', flush=True)
         time.sleep(3.5)
 
-    r = measure(read, package, swipe)
+    r = measure(read, package, swipe, cpu=cpu)
+    if cpu:
+        print(r['cpu'])
     print(f"{r['pipeline']} · 本轮新增 {r['new']} 帧。前 40 个显示间隔中，"
           f"{r['over25']} 个超过 25 ms，最长 {r['largest_ms']} ms。")
     if r['over25']:

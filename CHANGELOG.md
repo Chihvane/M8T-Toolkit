@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- [滑动检查](bench/PACING.md)新增可选 `--cpu`。同时显示主线程运行与排队时间、两簇运行计数。附 16 次设置页滑动对照。只读命令不会启用固定性能模式。
+- Added optional main-thread CPU cluster and wait counters to manual scroll checks. Includes 16 Settings gestures in a separate fixed-performance experiment.
+
 - 新增[停播后线程检查](bench/THREADS.md)，可选八款播放器。另附[系统计时容差与线程池实测](bench/timers/SLACK.md)，解释减少空转和延迟任务的取舍。
 - Added a read-only thread check for eight players and an independent Android scheduling experiment. Neither changes installed players or firmware.
 

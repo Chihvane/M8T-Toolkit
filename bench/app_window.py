@@ -109,7 +109,8 @@ def histogram(before,after):
                 bins_ge_1000=sum(v for k,v in counts.items() if k>=1000))
 
 
-def run(read,pkg,scroll=False):
+def run(read,pkg,scroll=False,cpu=False):
+    require(not cpu or scroll, '--cpu 仅配合 --scroll 使用')
     require(pkg in TARGETS,'请选择支持的应用')
     product = read('getprop ro.product.model; getprop ro.product.device; getprop ro.build.version.sdk; '
                    'getprop ro.build.display.id; cmd activity get-current-user')
@@ -117,7 +118,7 @@ def run(read,pkg,scroll=False):
             '仅支持已验证的 M8T 1.76 主用户')
     if scroll:
         from present import manual
-        return manual(read, pkg, TARGETS[pkg])
+        return manual(read, pkg, TARGETS[pkg], cpu=cpu)
     input('确保耳机和音响安全，应用可能自动续播。停在桌面，在电脑按回车准备。')
     focus(read,HOME)
     pid=read('pidof '+pkg+'; echo status=$?').strip()
@@ -152,10 +153,13 @@ if __name__=='__main__':
     cli.add_argument('package',choices=TARGETS)
     cli.add_argument('--adb')
     cli.add_argument('--scroll', action='store_true', help='手动滑动一次，对照应用和系统的显示时间')
+    cli.add_argument('--cpu', action='store_true', help='配合 --scroll 查看主线程大小核运行计数和排队时间')
     args=cli.parse_args()
+    if args.cpu and not args.scroll:
+        cli.error('--cpu requires --scroll')
     try:
         adb=find_adb(args.adb)
-        run(lambda cmd:read_device(adb,cmd),args.package,args.scroll)
+        run(lambda cmd:read_device(adb,cmd),args.package,args.scroll,args.cpu)
     except (Invalid, KeyboardInterrupt, EOFError, OSError) as exc:
         print(str(exc) if isinstance(exc,Invalid) else '中止。请检查终端或调试授权。')
         sys.exit(1)

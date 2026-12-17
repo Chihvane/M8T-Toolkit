@@ -114,7 +114,7 @@ class Present(unittest.TestCase):
         with self.assertRaises(Invalid):
             app_window.run(lambda cmd: self.fail(cmd), "unlisted", scroll=True)
 
-    def flow(self, dynamic=False):
+    def flow(self, dynamic=False, cpu=False):
         g = iter([frames(3),frames()])
         f = iter([layer(3),layer(4 if dynamic else 3),layer()])
         def read(cmd):
@@ -130,7 +130,7 @@ class Present(unittest.TestCase):
         output = io.StringIO()
         with patch("builtins.input",return_value=""),patch("present.time.sleep"), \
                 contextlib.redirect_stdout(output):
-            app_window.run(read, PKG, scroll=True)
+            app_window.run(read, PKG, scroll=True, cpu=cpu)
         return output.getvalue()
 
     def test_opt_in(self):
@@ -138,6 +138,29 @@ class Present(unittest.TestCase):
         self.assertIn("1/40",output)
         self.assertNotIn(ACT,output)
         self.assertNotIn(str(BASE),output)
+
+    def test_cpu_optional(self):
+        with patch('cluster.sample', side_effect=[1, 2]) as get, \
+                patch('cluster.summary', return_value='cpu summary') as describe:
+            self.assertNotIn('cpu summary', self.flow())
+            get.assert_not_called()
+            result = self.flow(cpu=True)
+            self.assertIn('cpu summary', result)
+            self.assertIn('1/40', result)
+            self.assertEqual([c.args[1:] for c in get.call_args_list], [(PKG, 42)] * 2)
+            describe.assert_called_once_with(1, 2)
+
+    def test_cpu_error_keeps_frame_data(self):
+        for effects in ([Invalid('hidden')], [1, OSError('hidden')]):
+            with patch('cluster.sample', side_effect=effects):
+                result = self.flow(cpu=True)
+                self.assertIn('计数不可用', result)
+                self.assertNotIn('hidden', result)
+                self.assertIn('1/40', result)
+
+    def test_cpu_requires_scroll(self):
+        with self.assertRaises(Invalid):
+            app_window.run(lambda cmd: self.fail(cmd), PKG, cpu=True)
 
     def test_moving_background(self):
         with self.assertRaises(Invalid):

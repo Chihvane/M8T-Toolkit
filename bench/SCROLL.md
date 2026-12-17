@@ -4,6 +4,8 @@
 
 **适合排查列表起滑慢或滑动不均匀。** 在原有 `app_window.py` 命令后加 `--scroll`，对照应用绘制统计和 Android 合成器的实际显示记录。无需安装新 APK，工具不会切换管线或操作屏幕。此功能随 beta.2 电脑工具包和预览分支源码提供。
 
+**预览分支新增**　加上 `--cpu` 可同时查看主线程在两簇 CPU 上的运行计数和等待时间。见[操作示例、单机对照和局限](PACING.md)。
+
 ## 使用方法
 
 1. 下载[预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)并解压。电脑准备 Python 3.10+ 和可信的 [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools)。USB 调试只连接一台已授权的山灵 M8T，Android 13、固件 V1.76、主用户。
@@ -52,6 +54,8 @@ python bench/app_window.py --help
 </details>
 
 ## English
+
+For an optional main-thread breakdown, use `--scroll --cpu` from the preview branch. See [CPU clusters and the fixed-performance experiment](PACING.md#english).
 
 Run `python bench/app_window.py com.android.settings --scroll` from the preview source checkout with Python 3.10+, Android Platform Tools and one USB-authorized M8T on Android 13, firmware 1.76, primary user. Use `--help` for the package list. The live prompts are in Chinese.
 

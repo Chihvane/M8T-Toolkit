@@ -114,4 +114,9 @@
 !/bench/timers/SLACK.md
 !/bench/thread_load.py
 !/bench/test_thread_load.py
+!/bench/cluster.py
+!/bench/test_cluster.py
+!/bench/PACING.md
+!/docs/measurements/pacing.csv
+!/docs/measurements/pacing_check.py
 !/bench/THREADS.md
