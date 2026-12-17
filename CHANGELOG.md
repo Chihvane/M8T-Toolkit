@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- [滑动时间检查](bench/SCROLL.md)把同一列表的应用帧与显示时间逐项对照。附系统设置的 12 次冷启动和 48 次滑动记录，以及离线复算。保留默认渲染设置。
+- [Scroll timing](bench/SCROLL.md#english) matches one list's app frames to presentation timestamps. Includes 12 Settings starts, 48 gestures and offline verification. Default rendering retained.
+
 - [M8T Frame Lab 0.2.0](bench/cores/README.md) 为独立实验 APK。附四种线程分配的帧统计、8 次设置启动对照、可选 DEX 采样器源码和离线复算。原助手及固件保持不变。
 - [M8T Frame Lab 0.2.0](bench/cores/README.md#english) adds a separate opt-in benchmark, frame aggregates, eight Settings launches, DEX sampler source and offline checks. Existing toolkit packages and firmware are unchanged.
 

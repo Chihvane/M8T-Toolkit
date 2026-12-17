@@ -6,9 +6,9 @@
   <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1"><strong>下载 1.2 预览版</strong></a>　·　<a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0">稳定版 1.1.0</a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
 </div>
 
-**预览分支新增**　[查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+**预览分支新增**　[查滑动不跟手](bench/SCROLL.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
 
-用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。三项检查都无需重开应用，新增工具只在预览分支源码中提供。
+用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。这三项检查都无需重开应用。滑动检查需要手动打开目标列表。新增脚本在预览分支源码中提供。
 
 [**M8T Frame Lab 0.2.0 · 可选的独立 APK**](bench/cores/README.md)　用模拟列表对比四种 CPU 调度方式。主线程限用大核时，固定计算中位耗时从 9.72 降到 5.57 ms，四轮超时帧从 1/192 变为 0/192，另一次复测却从 1/48 增至 2/48。单机实验仅影响测试程序，日常调校请看下方指南。
 

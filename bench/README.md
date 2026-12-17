@@ -17,6 +17,7 @@ Optional desktop tool for Python 3.10+, trusted Android SDK Platform-Tools and o
 | `python bench/player_idle.py com.tencent.qqmusic` | [停播后的主进程、子进程与冻结状态 / Player CPU and freeze flags](IDLE.md) |
 | `python bench/cache_window.py com.apple.android.music.classical` | 观察 165 秒缓存和 CPU 状态 / Read cache and CPU counters for 165 seconds |
 | `python bench/app_window.py com.apple.android.music` | 手动打开 Apple Music，可能续播 / Manual 20-second sample, playback may resume |
+| `python bench/app_window.py com.android.settings --scroll` | [手动滑动并核对实际显示时间 / Check a scroll against displayed frames](SCROLL.md) |
 | `python -B bench/test_system.py` | 多应用模拟测试 / Synthetic system checks |
 | `python bench/frames.py` | 桌面三次 / Three Home trials |
 | `python bench/frames.py --compare` | 调整前后三次各一组 / Three trials before and three after a manual change |

@@ -60,6 +60,8 @@
 !/docs/measurements/cache.csv
 !/docs/measurements/player_idle.csv
 !/docs/measurements/idle_plot.py
+!/docs/measurements/present.csv
+!/docs/measurements/scroll_check.py
 !/docs/measurements/system.py
 !/docs/*.svg
 !/CHANGELOG.md

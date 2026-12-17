@@ -109,12 +109,15 @@ def histogram(before,after):
                 bins_ge_1000=sum(v for k,v in counts.items() if k>=1000))
 
 
-def run(read,pkg):
+def run(read,pkg,scroll=False):
     require(pkg in TARGETS,'请选择支持的应用')
     product = read('getprop ro.product.model; getprop ro.product.device; getprop ro.build.version.sdk; '
                    'getprop ro.build.display.id; cmd activity get-current-user')
     require(product.strip().splitlines()==['Shanling M8T','Shanling_M8T','33','1.76','0'],
             '仅支持已验证的 M8T 1.76 主用户')
+    if scroll:
+        from present import manual
+        return manual(read, pkg, TARGETS[pkg])
     input('确保耳机和音响安全，应用可能自动续播。停在桌面，在电脑按回车准备。')
     focus(read,HOME)
     pid=read('pidof '+pkg+'; echo status=$?').strip()
@@ -148,10 +151,11 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('package',choices=TARGETS)
     cli.add_argument('--adb')
+    cli.add_argument('--scroll', action='store_true', help='手动滑动一次，对照应用和系统的显示时间')
     args=cli.parse_args()
     try:
         adb=find_adb(args.adb)
-        run(lambda cmd:read_device(adb,cmd),args.package)
+        run(lambda cmd:read_device(adb,cmd),args.package,args.scroll)
     except (Invalid, KeyboardInterrupt, EOFError, OSError) as exc:
         print(str(exc) if isinstance(exc,Invalid) else '中止。请检查终端或调试授权。')
         sys.exit(1)
