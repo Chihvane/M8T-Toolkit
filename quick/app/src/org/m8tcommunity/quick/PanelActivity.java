@@ -283,14 +283,70 @@ public final class PanelActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] values){
         super.onRequestPermissionsResult(code,names,values);
-        if(code!=ShortcutNotice.DIRECT && code!=ShortcutNotice.LIST)return;
+        if(code!=ShortcutNotice.DIRECT && code!=ShortcutNotice.LIST && code!=ShortcutNotice.ROW)return;
         if(values.length==1 && values[0]==android.content.pm.PackageManager.PERMISSION_GRANTED){
             showEntry(code);
         }else{
             toast(s("未开启。仍可从快切图标使用列表。","Off. You can still open the app list from the icon."));
         }
     }
+    private void pickRow(){
+        if(dirty||running||apps.size()<2){
+            toast(s("请稍候重试，需要至少两个应用。","Wait for two or more apps to load."));
+            return;
+        }
+        List<Catalog.Entry> choices=pins();
+        for(Catalog.Entry app:apps)if(!choices.contains(app))choices.add(app);
+        String[] labels=new String[choices.size()];
+        for(int i=0;i<choices.size();i++){
+            Catalog.Entry e=choices.get(i);
+            labels[i]=e.label+"\n"+e.pkg;
+        }
+        List<Catalog.Entry> selected=new ArrayList<>();
+        AlertDialog picker=new AlertDialog.Builder(this)
+            .setTitle(s("按顺序选 2 或 3 个应用","Choose 2 or 3 apps in order"))
+            .setMultiChoiceItems(labels,null,(dialog,i,checked)->{
+                AlertDialog d=(AlertDialog)dialog;
+                Catalog.Entry entry=choices.get(i);
+                if(checked){
+                    boolean duplicate=false;
+                    for(Catalog.Entry e:selected)if(entry.pkg.equals(e.pkg))duplicate=true;
+                    if(duplicate||selected.size()==RowPolicy.LIMIT){
+                        d.getListView().setItemChecked(i,false);
+                        toast(s("最多选 3 个不同的应用。","Choose up to 3 different apps."));
+                        return;
+                    }
+                    selected.add(entry);
+                }else selected.remove(entry);
+                d.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(selected.size()>=2);
+            }).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(s("下一步","Next"),(d,i)->confirmRow(selected)).show();
+        picker.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+    }
+    private void confirmRow(List<Catalog.Entry> selected){
+        StringBuilder message=new StringBuilder();
+        for(int i=0;i<selected.size();i++){
+            Catalog.Entry e=selected.get(i);
+            message.append(RowPolicy.caption(i,e.label)).append("\n").append(e.pkg).append("\n\n");
+        }
+        message.append(s("解锁后的通知会显示应用名。获准读取通知的应用也可能看到。点按后音乐可能续播。开启会替换原快切通知。",
+            "App names appear in the unlocked shade and may be visible to notification readers. Audio may resume on tap. This replaces the current Quick notification."));
+        new AlertDialog.Builder(this).setTitle(s("多应用直达","App shortcuts"))
+            .setMessage(message).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(s("显示这组入口","Show shortcuts"),(d,i)->{
+                if(!dirty&&!running&&apps.containsAll(selected)){
+                    try{
+                        if(ShortcutNotice.show(this,ShortcutNotice.ROW,selected)){
+                            toast(s("已发送，请下拉查看。","Sent. Swipe down to check."));
+                            return;
+                        }
+                    }catch(RuntimeException ignored){}
+                }
+                toast(s("请检查通知权限并重新选择应用。","Check notification access and select the apps again."));
+            }).show();
+    }
     private void showEntry(int mode){
+        if(mode==ShortcutNotice.ROW){pickRow();return;}
         if(mode==ShortcutNotice.DIRECT && DirectActivity.target(this)==null){
             toast(getString(R.string.stale));return;
         }
@@ -306,7 +362,8 @@ public final class PanelActivity extends Activity {
         pad(panel,20,8);
         String current=DirectActivity.label(this);
         int active=ShortcutNotice.active(this);
-        String state=active==0?s("未开启","Off"):getString(active==ShortcutNotice.DIRECT?R.string.direct:R.string.panel);
+        String state=active==0?s("未开启","Off"):getString(active==ShortcutNotice.ROW?R.string.row:
+                active==ShortcutNotice.DIRECT?R.string.direct:R.string.panel);
         TextView help=text(s("只显示一条静音通知。长按图标选择直达目标。点按直达通知可能自动续播，换目标后需重新开启。",
             "One silent notification. Hold an icon to choose a target. Direct may resume audio. Re-enable after changing the target."),14,SOFT,false);
         help.setPadding(0,0,0,dp(12));
@@ -315,6 +372,8 @@ public final class PanelActivity extends Activity {
         status.setPadding(0,0,0,dp(14));panel.addView(status);
         AlertDialog d=new AlertDialog.Builder(this).setTitle(s("通知栏快切","Notification shortcut"))
              .setNegativeButton(android.R.string.cancel,null).create();
+        link(panel,s("多应用直达 · 选 2–3 个","Choose 2–3 apps"),v->{d.dismiss();request(ShortcutNotice.ROW);});
+        panel.addView(new Space(this),1,dp(8));
         link(panel,s("显示应用列表入口","Show app list shortcut"),v->{d.dismiss();request(ShortcutNotice.LIST);});
         if(DirectActivity.prefs(this).contains("entry")){
             panel.addView(new Space(this),1,dp(8));

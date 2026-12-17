@@ -13,6 +13,11 @@
 - 新增[已有任务调回脚本和两组实测](bench/switch/README.md)。脚本经电脑 USB 连接在播放器上运行，仅调回设备现有任务。已发布的 APK 与桌面 ZIP 保持原样。
 - Added a guarded USB task switch and separate measurements of presentation timing and DDR policy. Existing release assets are unchanged.
 
+## [M8T Quick 0.2.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/quick-v0.2.0) · 独立预览版 / Standalone preview
+
+- [多应用直达](quick/README.md)支持 2 或 3 个按钮。验证了覆盖升级、原有入口、目标失效处理和[11 次点按](quick/rows.csv)。多应用模式会显示应用名称。
+- Added an opt-in notification with two or three app names. Checked upgrade from 0.1.0, legacy routes, stale target handling and 11 taps on V1.76.
+
 ## [M8T Quick 0.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/quick-v0.1.0) · 独立预览版 / Standalone preview
 
 - [M8T 快切](quick/README.md)增加本地应用列表、常用入口和可选静音通知。系统设置与快切间切换，无需更换桌面。附[匿名数据](quick/measurements.csv)和[固件观察](docs/SYSTEM.md#home-and-tiles)。

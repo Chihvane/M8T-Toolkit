@@ -8,4 +8,6 @@
     <string name="open_direct">打开所选应用 · 可能自动续播</string>
     <string name="channel">通知栏快切</string>
     <string name="failed">无法打开，请在解锁后重试。</string>
+    <string name="row">M8T 多应用直达</string>
+    <string name="open_row">点按应用 · 可能自动续播</string>
 </resources>

@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal" android:layout_width="match_parent"
+    android:layout_height="48dp" android:baselineAligned="false">
+    <TextView android:id="@+id/first" style="@style/ShortcutButton" />
+    <TextView android:id="@+id/second" style="@style/ShortcutButton" />
+    <TextView android:id="@+id/third" style="@style/ShortcutButton" android:visibility="gone" />
+</LinearLayout>

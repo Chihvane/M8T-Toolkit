@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648 144" width="432" height="96" role="img" aria-labelledby="title description">
+  <title id="title">多应用直达 · M8T Quick</title>
+  <desc id="description">三个按钮示意图，按选择顺序打开设置、时钟和 M8T 流畅助手。Illustration of shortcuts to Settings, Clock and M8T Toolkit.</desc>
+  <g fill="#19262e" stroke="#51636b" stroke-width="2">
+    <rect x="7" y="1" width="202" height="142" rx="35"/>
+    <rect x="223" y="1" width="202" height="142" rx="35"/>
+    <rect x="439" y="1" width="202" height="142" rx="35"/>
+  </g>
+  <g fill="#fff0d7" font-family="system-ui, sans-serif" font-size="39" font-weight="500" text-anchor="middle">
+    <text x="108" y="86">1 设置</text>
+    <text x="324" y="86">2 时钟</text>
+    <text x="540" y="62">3 M8T<tspan x="540" y="108">流畅助手</tspan></text>
+  </g>
+</svg>

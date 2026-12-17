@@ -98,6 +98,13 @@
 !/quick/app/src/org/m8tcommunity/quick/DirectActivity.java
 !/quick/measurements.csv
 !/quick/verify.py
+!/quick/app/res/layout/
+!/quick/app/res/layout/shortcuts.xml
+!/quick/app/res/drawable/slot.xml
+!/quick/app/src/org/m8tcommunity/quick/RowPolicy.java
+!/quick/tests/RowPolicyTest.java
+!/quick/rows.csv
+!/quick/buttons.svg
 
 !/bench/switch/
 !/bench/switch/BusRead.java

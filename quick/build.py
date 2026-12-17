@@ -13,7 +13,7 @@ APP = ROOT / "app"
 OUT = ROOT / "dist"
 MANIFEST = APP / "AndroidManifest.xml"
 PACKAGE = "org.m8tcommunity.quick"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 
@@ -78,12 +78,11 @@ def compile_app(work, gen, android, d8):
         for f in sorted(classes.rglob("*.class"), key=lambda p: p.as_posix()):
             z.writestr(zipfile.ZipInfo(f.relative_to(classes).as_posix()), f.read_bytes())
 
-    test = ROOT / "tests/CatalogTest.java"
-    if test.is_file():
-        tests = work / "tests"
-        tests.mkdir()
-        run(*javac, "-cp", classes, "-d", tests, test)
-        run("java", "-ea", "-cp", os.pathsep.join(map(str, (tests, classes))), PACKAGE + ".CatalogTest")
+    tests = work / "tests"
+    tests.mkdir()
+    for case in ("CatalogTest", "RowPolicyTest"):
+        run(*javac, "-cp", classes, "-d", tests, ROOT / "tests" / (case + ".java"))
+        run("java", "-ea", "-cp", os.pathsep.join(map(str, (tests, classes))), PACKAGE + "." + case)
 
     run("java", "-cp", d8, "com.android.tools.r8.D8", "--release", "--lib", android,
         "--min-api", "33", "--output", dex, jar)
@@ -98,7 +97,7 @@ def compile_app(work, gen, android, d8):
 def verify(apk, aapt, align, data):
     run(align, "-c", "4", apk)
     info = run(aapt, "dump", "badging", apk).decode("utf-8")
-    expected = (f"package: name='{PACKAGE}'", "versionCode='1'", f"versionName='{VERSION}'",
+    expected = (f"package: name='{PACKAGE}'", "versionCode='2'", f"versionName='{VERSION}'",
                 "sdkVersion:'33'", "targetSdkVersion:'33'",
                 f"launchable-activity: name='{PACKAGE}.PanelActivity'")
     if (not all(item in info for item in expected) or

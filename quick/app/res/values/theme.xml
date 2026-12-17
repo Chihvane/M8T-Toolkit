@@ -18,4 +18,20 @@
     <string name="open_direct">Open selected app · Audio may resume</string>
     <string name="channel">App switcher</string>
     <string name="failed">Could not open. Try again when unlocked.</string>
+    <string name="row">M8T shortcuts</string>
+    <string name="open_row">Tap an app · Audio may resume</string>
+    <style name="ShortcutButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginHorizontal">2dp</item>
+        <item name="android:background">@drawable/slot</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingHorizontal">3dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">#FFF0D7</item>
+    </style>
 </resources>

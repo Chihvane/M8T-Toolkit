@@ -73,6 +73,47 @@ def samples():
               "median pause to resume (ms)", median(intervals), "focus OK", len(group))
 
 
+def shortcut_layout():
+    tree = ET.parse(build.APP / "res/layout/shortcuts.xml")
+    ns = build.ANDROID
+    row = tree.getroot()
+    if row.tag != "LinearLayout" or row.get(ns + "orientation") != "horizontal":
+        raise ValueError("Expected horizontal row")
+    buttons = list(row)
+    if [b.get(ns + "id") for b in buttons] != ["@+id/first", "@+id/second", "@+id/third"]:
+        raise ValueError("Unexpected slot order")
+    if buttons[-1].get(ns + "visibility") != "gone" or any(
+            b.tag != "TextView" or b.get("style") != "@style/ShortcutButton" for b in buttons):
+        raise ValueError("Unexpected button style or initial visibility")
+    print("Checked the two-slot layout and optional third slot.")
+
+
+def row_samples():
+    with (build.ROOT / "rows.csv").open(encoding="ascii", newline="") as data:
+        reader = csv.DictReader(data)
+        header = "slots trial button source target command_ms target_resume_ms home_resumes panel_resumes focus_ok"
+        if reader.fieldnames != header.split():
+            raise ValueError("Unexpected columns")
+        records = list(reader)
+    if len(records) != 11:
+        raise ValueError("Expected eleven taps")
+    for slots, group in ((2, records[:5]), (3, records[5:])):
+        targets = {2: ("toolkit", "settings"), 3: ("settings", "clock", "toolkit")}[slots]
+        source = "quick"
+        timings = []
+        for i, r in enumerate(group, 1):
+            target = targets[i % 2] if slots == 2 else targets[2 if i % 2 else 0]
+            expected = (str(slots), str(i), str(targets.index(target) + 1), source, target, "0", "0", "1")
+            actual = tuple(r[k] for k in "slots trial button source target home_resumes panel_resumes focus_ok".split())
+            if actual != expected or min(int(r["command_ms"]), int(r["target_resume_ms"])) <= 0:
+                raise ValueError("Unexpected route or timing in " + str(slots) + "-button trial " + str(i))
+            timings.append(int(r["target_resume_ms"]))
+            source = target
+        print(slots, "buttons, focus OK", len(timings), "tap command to resume median (ms)", median(timings))
+
+
 if __name__ == "__main__":
     policy_tests()
+    shortcut_layout()
     samples()
+    row_samples()
