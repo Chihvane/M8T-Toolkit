@@ -38,7 +38,7 @@ def music(**options):
 
 BEFORE = row(500, 400) + row(950)
 AFTER = BEFORE + row(1000, 31, 1) + row(1120, 154) + row(1700, 200)
-FOCUS = 'mCurrentFocus=Window{aaa u0 com.android.launcher3/.uioverrides.QuickstepLauncher}'
+FOCUS = 'mDisplayId=0 mCurrentFocus=Window{aaa u0 com.android.launcher3/.uioverrides.QuickstepLauncher}'
 
 
 class Tests(unittest.TestCase):
@@ -139,9 +139,16 @@ class Tests(unittest.TestCase):
         for out in ('', FOCUS+'\n'+FOCUS,FOCUS.replace('u0','u1'),FOCUS.replace('Quickstep','')):
             self.assertRaises(f.Invalid, f.focus, lambda _:out, f.HOME)
 
+    def test_secondary_display(self):
+        f.focus(lambda _: 'mDisplayId=3   mCurrentFocus=null\n'+FOCUS, f.HOME)
+        other = FOCUS.replace('mDisplayId=0', 'mDisplayId=3')
+        for out in (other, FOCUS+'\n'+other, 'mDisplayId=0 mCurrentFocus=null\n'+other,
+                    FOCUS+'\nmDisplayId=0 mCurrentFocus=null'):
+            self.assertRaises(f.Invalid, f.focus, lambda _:out, f.HOME)
+
     def test_interactive_home_offline(self):
         data = []
-        settings = 'mCurrentFocus=Window{abc u0 com.android.settings/.Settings}'
+        settings = 'mDisplayId=0 mCurrentFocus=Window{abc u0 com.android.settings/.Settings}'
         for n, peak in enumerate((180,120,150)):
             start = 5000 * (n+1)
             data.extend([settings, fixture(row(start-1000), total=9+3*n), settings, FOCUS,
@@ -152,7 +159,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(data, [])
 
     def test_interactive_qq_offline(self):
-        activity = 'mCurrentFocus=Window{abc u0 com.tencent.qqmusic/.activity.AppStarterActivity}'
+        activity = 'mDisplayId=0 mCurrentFocus=Window{abc u0 com.tencent.qqmusic/.activity.AppStarterActivity}'
         for initial in [['status=1'], ['2\nstatus=0', fixture(package=f.QQ, pid=2)]]:
             data = [FOCUS] + initial + [FOCUS, activity, fixture(package=f.QQ, pid=2, total=500, slow=3), activity]
             output = io.StringIO()

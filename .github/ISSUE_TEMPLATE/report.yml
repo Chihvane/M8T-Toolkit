@@ -1,0 +1,38 @@
+name: "使用问题 / Bug report"
+description: "报告验包、助手、动画恢复或复测异常 / Report an issue with the toolkit."
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "请勿粘贴原始日志、设备标识、账号、备份或密钥。Please omit raw logs, device IDs, accounts, backups and keys."
+  - type: input
+    id: environment
+    attributes:
+      label: "机型、固件、助手版本 / Device, firmware, toolkit"
+      placeholder: "M8T · 1.76 · 1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: "功能 / Component"
+      options:
+        - "助手 / APK"
+        - "固件验包 / ZIP verification"
+        - "动画调整或恢复 / ADB"
+        - "帧检测 / Benchmark"
+        - "其他 / Other"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "操作步骤及预期 / Reproduction steps and expectation"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "实际现象及恢复结果 / Actual behavior and recovery"
+    validations:
+      required: true

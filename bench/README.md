@@ -38,3 +38,5 @@ Prepare for possible automatic playback. Press Enter while on the desktop. At th
 只读设备型号、版本、当前焦点和目标进程绘制统计。无设备写入、重置、强停、远程点击、安装、联网提交或原始日志保存。ADB 自身可能在电脑启动服务或生成调试密钥。使用后可关闭 USB 调试。读数不完整、焦点变化、计数回退、帧表滚动疑似丢帧、格式不符或单次输出超 4 MiB 时可能拒绝本轮。先关闭浮窗，回桌面预热，再试。已用实机帧样本检查解析并抽查一次助手返回桌面。完整交互流程未在实机验证。
 
 The tool reads model, firmware, focus, target process and graphics statistics. It issues no writes, resets, force-stops, playback commands or taps, and saves no raw logs. ADB itself may start a local server or create debugging keys. Disable USB debugging afterwards if desired. Missing data, changed focus, counter resets, suspected buffer loss, unsupported formats or more than 4 MiB per read can invalidate a trial. Dismiss overlays and warm up again. Checked with synthetic tests and real frame statistics including one return from the helper. The full interactive flow has not been tested end to end.
+
+1.1.0 会忽略明确无焦点的副显示器，仍要求主屏唯一活动。若副屏也有活动窗口，测试停止。Only explicitly idle secondary displays are ignored. The primary display must have the only active focus.

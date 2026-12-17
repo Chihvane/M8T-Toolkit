@@ -22,3 +22,16 @@
 !/tests/*.java
 !/docs/
 !/docs/*.md
+!/firmware/
+!/firmware/*.py
+!/firmware/README.md
+!/Verify-M8T.ps1
+!/docs/measurements/
+!/docs/measurements/evidence.csv
+!/docs/measurements/verify.py
+!/docs/*.svg
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/*.yml

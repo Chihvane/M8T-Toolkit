@@ -5,11 +5,15 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.*;
+import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
 import java.text.DateFormat;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 
 /** Offline, unprivileged companion. There is no shell or network client in this APK. */
@@ -26,6 +30,11 @@ public final class MainActivity extends Activity {
     private SharedPreferences notes;
     private LinearLayout body;
     private ScrollView scroll;
+    private static final int PICK_ZIP=176;
+    private int result=Firmware.IDLE, percent;
+    private Thread worker;
+    private TextView progressLabel;
+    private ProgressBar progressBar;
     private String s(String cn, String en) { return zh ? cn : en; }
     private int d(int x) { return Math.round(x * getResources().getDisplayMetrics().density); }
     private GradientDrawable box(int color, int radius) {
@@ -117,6 +126,10 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
     @Override protected void onResume() { super.onResume(); show(page,position); }
+    @Override protected void onDestroy() {
+        cancelCheck();
+        super.onDestroy();
+    }
     private void show(int target,int y) {
         page=target; read();
         LinearLayout root=group(null,false);
@@ -131,8 +144,8 @@ public final class MainActivity extends Activity {
         }).setLayoutParams(new LinearLayout.LayoutParams(d(57),-2));
         LinearLayout nav=group(root,true);
         nav.setPadding(0,d(10),0,d(3));
-        String[] tabs={s("概览","Status"),s("调校","Tune"),s("复测","Verify")};
-        for(int k=0;k<3;k++){
+        String[] tabs={s("概览","Status"),s("固件","Update"),s("调校","Tune"),s("复测","Verify")};
+        for(int k=0;k<tabs.length;k++){
             final int i=k;
             button(nav,tabs[i],i==page,v->show(i,0)).setSelected(i==page);
         }
@@ -140,12 +153,13 @@ public final class MainActivity extends Activity {
         scroll.setSaveEnabled(false);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         body=group(null,false); body.setPadding(0,0,0,d(18)); scroll.addView(body,-1,-2);
-        if (!matched) {
+        if (!matched && page!=1) {
             label(body,s("未匹配参考机型或固件 · 仅供查看",
                          "Unknown model or firmware · reference only"),15,GOLD,true);
         }
-        if (page==0) overview(); else if(page==1) tune(); else verify();
-        label(body,s("独立社区项目  /  1.0.0  ·  离线运行","Independent project  /  1.0.0  ·  Offline"),
+        progressLabel=null; progressBar=null;
+        if (page==0) overview(); else if(page==1) firmware(); else if(page==2) tune(); else verify();
+        label(body,s("独立社区项目  /  1.1.0  ·  离线运行","Independent project  /  1.1.0  ·  Offline"),
             12,PALE,false).setGravity(Gravity.CENTER);
         setContentView(root);
         final ScrollView view=scroll;
@@ -189,8 +203,140 @@ public final class MainActivity extends Activity {
         }
         para(panel,s("笔记只存在助手内，卸载即丢失。返回此页会重新读取系统值。",
             "Notes are local and lost on uninstall. Returning refreshes the readings."));
-        button(panel,s("查看调校步骤","View tuning steps"),true,v->show(1,0));
+        button(panel,s("查看调校步骤","View tuning steps"),true,v->show(2,0));
         button(panel,s("重新读取","Refresh"),false,v->show(0,0));
+    }
+    private void firmware() {
+        Firmware.Device device=Firmware.device(Build.MODEL,Build.DEVICE,Build.VERSION.SDK_INT,Build.DISPLAY);
+        LinearLayout info=card();
+        label(info,s("原厂参考版本   /   V1.76","Stock reference   /   V1.76"),13,MINT,true);
+        title(info,Build.MODEL+"   ·   "+Build.DISPLAY);
+        if (device==Firmware.Device.SAME)
+            para(info,s("已是参考版本，跳过刷写。可直接查看调校步骤。","Reference version installed. Skip flashing and go to Tune."));
+        else if (device==Firmware.Device.NEWER)
+            para(info,s("本机版本更新，请勿降级至 1.76。","Newer build detected. Do not downgrade to 1.76."));
+        else if (device==Firmware.Device.OLDER)
+            para(info,s("显示版本低于 1.76，先在山灵官网或技术支持中核对可用更新。","Older build shown. Check Shanling or Support for eligible updates."));
+        else label(info,s("机型或版本未确认，勿据此安装。","Unverified device or build. Do not install based on this check."),14,GOLD,true);
+        int charge=-1;
+        long free=-1;
+        try {
+            charge=getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            free=new StatFs(Environment.getDataDirectory().getAbsolutePath()).getAvailableBytes();
+        } catch(RuntimeException ignored) {}
+        field(info,s("电池","Battery"),charge>=0 && charge<=100 ? charge+"%" : "?",charge==100?MINT:GOLD);
+        field(info,s("内部可用空间","Internal free"),free>=0 ? String.format(Locale.ROOT,"%.1f GB",free/1e9):"?",
+            free>=5000000000L?MINT:GOLD);
+        LinearLayout box=card();
+        title(box,s("离线核对官方 ZIP","Check local firmware ZIP"));
+        para(box,s("只读所选本地文件，对比国际站 1.76 样本的大小和 SHA-256。不会解压、安装或重启。",
+            "Compares one local file with the international 1.76 sample by size and SHA-256. No extraction, install or restart."));
+        if (result==Firmware.RUNNING) {
+            progressBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+            progressBar.setMax(100);
+            box.addView(progressBar,-1,d(12));
+            progressLabel=label(box,"",14,MINT,true);
+            displayProgress(percent);
+            button(box,s("取消校验","Cancel check"),false,v->{cancelCheck();show(1,0);});
+        } else {
+            String msg="";
+            switch(result) {
+                case Firmware.MATCH:
+                    msg=s("大小和 SHA-256 均与样本一致","Size and SHA-256 match the sample"); break;
+                case Firmware.WRONG_SIZE:
+                    msg=s("大小不符，请勿使用此文件升级。","Unexpected size. Do not install this file."); break;
+                case Firmware.WRONG_HASH:
+                    msg=s("SHA-256 不符，请勿使用此文件升级。","SHA-256 mismatch. Do not install this file."); break;
+                case Firmware.CANCELLED:
+                    msg=s("已取消。未完成校验。","Cancelled. File not verified."); break;
+                case Firmware.ERROR:
+                    msg=s("无法读取本地文件，请重新选择或在电脑核验。","Could not read the file. Retry or check it on a computer."); break;
+            }
+            if (!msg.isEmpty()) label(box,msg,15,result==Firmware.MATCH?MINT:GOLD,true);
+            if (result==Firmware.MATCH) {
+                label(box,"1,269,452,465 B\n"+Firmware.SHA256,12,PALE,false).setTextIsSelectable(true);
+                para(box,s("仅代表刚选的文件内容匹配。此摘要由项目计算，机型和升级资格仍需另行确认。",
+                    "Applies only to the file just read. This project computed the hash. Device eligibility is separate."));
+            }
+            button(box,s("选择本地固件 ZIP","Choose local ZIP"),true,v->chooseZip());
+        }
+        LinearLayout official=card();
+        title(official,s("山灵官方下载页","Shanling downloads"));
+        para(official,s("通过外部浏览器访问。工具包 ZIP 不可刷入。","Opens an external browser. Never flash the toolkit ZIP."));
+        button(official,s("中国站  ·  M8T","China  ·  M8T"),false,v->official(false));
+        button(official,s("国际站  ·  M8T","International  ·  M8T"),false,v->official(true));
+        LinearLayout steps=card();
+        title(steps,s("升级前核对","Before an update"));
+        para(steps,s("仅在原厂确认可升级时操作。先备份数据，恢复助手脚本调整过的动画，充满电。复制后仍须留足 5 GB 空间。",
+            "Proceed only for an eligible update. Back up data, restore script changes and fully charge. Keep at least 5 GB free after copying."));
+        if (device==Firmware.Device.OLDER && result!=Firmware.WRONG_HASH && result!=Firmware.WRONG_SIZE && result!=Firmware.ERROR) {
+            para(steps,s("在线更新可进「技术支持 → 固件升级 → 在线升级」。本地更新只用山灵原包，整包不解压放到机身存储根目录，核对后在「本地升级」里选它。按系统提示完成，勿中断。",
+                "Use Support → Update → Online Update. For local update, copy the original ZIP intact to the internal storage root. Verify it, choose Local Update, and follow device prompts without interruption."));
+        } else {
+            para(steps,s("已装 1.76 或更高版本请跳过。不确定时在「技术支持」中查看原厂信息，勿强制安装。",
+                "Skip if on 1.76 or later. If unsure, check Support. Do not force installation."));
+        }
+        if(matched) button(steps,s("前往调校","Go to Tune"),false,v->show(2,0));
+    }
+    private void official(boolean international) {
+        Uri uri=Uri.parse(international?"https://en.shanling.com/download/123":"https://shanling.com/download/145");
+        try { startActivity(new Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE)); }
+        catch (ActivityNotFoundException | SecurityException e) {
+            new AlertDialog.Builder(this).setMessage(uri.toString()).setPositiveButton(android.R.string.ok,null).show();
+        }
+    }
+    private void chooseZip() {
+        result=Firmware.IDLE;
+        Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*").putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+            .putExtra(DocumentsContract.EXTRA_INITIAL_URI,DocumentsContract.buildDocumentUri(
+                "com.android.externalstorage.documents","primary:Download"));
+        try { startActivityForResult(pick,PICK_ZIP); }
+        catch (ActivityNotFoundException | SecurityException e) {
+            result=Firmware.ERROR; show(1,0);
+        }
+    }
+    private void cancelCheck() {
+        if (worker!=null) { worker.interrupt(); worker=null; }
+        result=Firmware.CANCELLED;
+    }
+    private void displayProgress(int value) {
+        percent=value;
+        if (progressBar!=null) progressBar.setProgress(value);
+        if (progressLabel!=null) progressLabel.setText(s("正在校验  ","Checking  ")+value+"%");
+    }
+    @Override protected void onActivityResult(int req,int code,Intent data) {
+        super.onActivityResult(req,code,data);
+        if (req!=PICK_ZIP) return;
+        cancelCheck();
+        position=0;
+        if (code!=RESULT_OK) return;
+        final Uri uri=data==null?null:data.getData();
+        if (uri==null || !"content".equals(uri.getScheme())) { result=Firmware.ERROR; return; }
+        result=Firmware.RUNNING;
+        percent=0;
+        worker=new Thread(()->{
+            final Thread task=Thread.currentThread();
+            int state;
+            try {
+                ParcelFileDescriptor file=getContentResolver().openFileDescriptor(uri,"r");
+                if (file==null) throw new IOException("No file");
+                try (InputStream stream=new ParcelFileDescriptor.AutoCloseInputStream(file)) {
+                    state=Firmware.compare(stream,file.getStatSize(),value->{
+                        runOnUiThread(()->{ if (worker==task) displayProgress(value); });
+                        return !task.isInterrupted();
+                    });
+                }
+            } catch (IOException | RuntimeException e) { state=Firmware.ERROR; }
+            final int verdict=state;
+            runOnUiThread(()->{
+                if (worker!=task || isDestroyed() || isFinishing()) return;
+                worker=null;
+                result=verdict;
+                if (page==1) show(1,0);
+            });
+        },"LocalFirmwareCheck");
+        worker.start();
     }
     private void tune() {
         LinearLayout task=card();
@@ -231,7 +377,7 @@ public final class MainActivity extends Activity {
         para(pc,"github.com/Chihvane/M8T-Toolkit");
         button(pc,s("复制无标识摘要","Copy summary without IDs"),false,v->{
             read();
-            String summary="M8T Toolkit 1.0.0\nReference build match = "+matched+
+            String summary="M8T Toolkit 1.1.0\nReference build match = "+matched+
                 "\nQQ Music = "+qq+"\nApple Music = "+apple+
                 "\nWindow / Transition / Animator = "+String.join(" / ",current);
             ClipboardManager c=getSystemService(ClipboardManager.class);

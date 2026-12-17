@@ -182,7 +182,13 @@ def qq_result(old, new):
 
 
 def focus(read, package):
-    out = read('dumpsys window displays | grep mCurrentFocus')
+    out = read("dumpsys window displays | awk '/Display: mDisplayId=/{d=$2} /mCurrentFocus=/{print d,$0}'")
+    # An inactive secondary display can be present even with a single visible UI.
+    rows = [row.strip() for row in out.splitlines() if row.strip() and
+            not re.fullmatch(r'\s*mDisplayId=[1-9]\d*\s+mCurrentFocus=null\s*', row)]
+    require(len(rows) == 1 and re.match(r'^mDisplayId=0\s+mCurrentFocus=', rows[0]),
+            '未找到唯一活动的主屏幕。请暂停其他显示器上的操作后重试。')
+    out = rows[0]
     matches = re.findall(r'mCurrentFocus=Window\{[^\n}]*?\bu0\s+([\w.]+)/([\w.$]+)', out)
     require(out.count('mCurrentFocus=') == len(matches) == 1 and matches[0][0] == package and
             (package != HOME or matches[0][1].endswith('QuickstepLauncher')) and

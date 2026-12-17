@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="M8T Toolkit">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#19483f"/>
+  <path fill="none" stroke="#7cf0c9" stroke-width="4.4" stroke-linecap="round" d="M11 30v4M18 24v16M25 16v32M32 26v12M39 20v24M46 24v16M53 30v4"/>
+</svg>

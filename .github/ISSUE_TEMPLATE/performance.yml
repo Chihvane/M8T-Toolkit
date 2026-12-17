@@ -1,0 +1,29 @@
+name: "实测反馈 / Performance report"
+description: "分享前后对照数据 / Share an anonymized comparison."
+title: "[Results] "
+body:
+  - type: markdown
+    attributes:
+      value: "每次只改一个变量。只分享匿名汇总，无需上传日志或截图。Change one variable at a time and share only anonymous totals."
+  - type: input
+    id: setup
+    attributes:
+      label: "机型、固件、助手及音乐应用版本 / Device, firmware, toolkit and player versions"
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: "场景、布局、播放状态及更改项 / Scenario, layout, playback state and change"
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: "指标、每组次数与前后读数 / Metric, trials per group and results"
+    validations:
+      required: true
+  - type: textarea
+    id: caveats
+    attributes:
+      label: "未改善的部分、限制及回滚情况 / Remaining issues, limitations and recovery"

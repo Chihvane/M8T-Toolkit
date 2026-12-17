@@ -11,7 +11,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / "app"
 OUT = ROOT / "dist"
-NAME = "M8T-Toolkit-1.0.0"
+NAME = "M8T-Toolkit-1.1.0"
 
 
 def run(*args, capture=False):
@@ -49,7 +49,7 @@ def main():
         run(aapt, "link", "-o", raw, "-I", android, "--manifest", APP/"AndroidManifest.xml",
             "--java", gen, res)
         sources = sorted((APP/"src").rglob("*.java")) + sorted(gen.rglob("*.java"))
-        run("javac", "-encoding", "UTF-8", "--release", "8", "-g:none", "-cp", android,
+        run("javac", "-encoding", "UTF-8", "--release", "8", "-g:none", "-parameters", "-cp", android,
             "-d", classes, *sources)
         # Only production classes enter the DEX input.
         jar = temp/"app.jar"

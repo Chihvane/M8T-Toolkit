@@ -1,76 +1,80 @@
-# M8T Toolkit · 山灵 M8T 流畅助手
+<div align="center">
+  <img src="docs/mark.svg" width="68" height="68" alt="">
+  <h1>M8T Toolkit · 山灵 M8T 流畅助手</h1>
+  <p>原厂固件升级向导 · 离线验包 · 可回滚调校 · 帧耗时复测</p>
+  <p><strong>助手 v1.1.0</strong>　/　Android 13　/　参考固件 V1.76　/　MIT</p>
+  <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0"><strong>下载助手与工具包</strong></a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
+</div>
 
-**保留 QQ 音乐标准版，减少回桌面和短时切回时的等待。** 这是独立社区项目，支持离线检查、手动调校、可撤销的动画调整和复测。参考设备为 Shanling M8T · Android 13 · 固件 1.76。无需 Root。请勿把下载文件交给系统升级程序。
+**先看 M8T 的固件版本。** 已经是 V1.76 的用户可以直接做下方调校。旧版本用户请先在山灵「技术支持」中查看可用更新。助手支持中英文界面，可离线使用，无需 Root。
 
-[下载 1.0.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.0.0) · [验证与限制](docs/EVIDENCE.md) · [电脑操作与恢复](adb/README.md) · [帧检测](bench/README.md) · [English](#english)
+> [!IMPORTANT]
+> **只有山灵原厂固件 ZIP 可供本地升级。** GitHub 的 APK 用于安装助手，工具包 ZIP 需要在电脑解压。请勿把工具包或 Source code 压缩包交给播放器的升级程序。
 
-## 选一个入口
+## 下载
 
-| 目的 | 下载与操作 | 改动范围 |
+| 想做什么 | 选择文件或入口 | 在哪里使用 |
 | --- | --- | --- |
-| 在播放器上检查 | [签名 APK](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.0.0/M8T-Toolkit-1.0.0.apk) | 本地读版本及动画值。手动记录、查看步骤、打开系统设置。 |
-| 用电脑诊断或调整 | [工具包 ZIP](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.0.0/M8T-Toolkit-1.0.0.zip) | 含同一份 APK、脚本、源码与测试。默认只读，安装 APK 可选。 |
-| 核对下载 | [SHA256SUMS.txt](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.0.0/SHA256SUMS.txt) | Windows 可用 `Get-FileHash .\M8T-Toolkit-1.0.0.apk -Algorithm SHA256`。 |
+| 升级播放器系统 | [山灵中国站](https://shanling.com/download/145) · [山灵国际站](https://en.shanling.com/download/123) | M8T「技术支持」内在线升级，或选原厂 ZIP |
+| 检查固件、核对下载、查看调校步骤 | [M8T-Toolkit-1.1.0.apk](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.1.0/M8T-Toolkit-1.1.0.apk) | 在 M8T 文件管理器里打开。已有 1.0.0 可直接更新 |
+| 在电脑验包、调整动画或测帧 | [M8T-Toolkit-1.1.0.zip](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.1.0/M8T-Toolkit-1.1.0.zip) | 解压后使用，含同一 APK、源码和测试 |
+| 比对社区下载 | [SHA256SUMS.txt](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.1.0/SHA256SUMS.txt) | 对照 [APK 签名与校验方法](docs/UPDATE.md#校验社区文件) |
 
-### 先做三件事
+## 按症状调校
 
-1. **保留任务。** 保留 QQ 音乐标准版和当前布局。短时间要切回时先回到 QQ 首页，按系统 Home，保留任务卡片。该版系统桌面划掉卡片或清理全部可能强停应用。长期闲置时保留播放服务可能增加耗电。
-2. **按症状检查桌面。** 如果回桌面卡顿，检查各页的 Apple Music「最近播放」大列表（通常 4×3）。有才考虑长按外缘拖到「移除」，保留 4×1 播放控件，避开「卸载」。恢复时长按桌面空白处，从小组件重新添加。空页和原位置可能变化。
-3. **比较动画。** 在助手「概览」记下原值。若已经启用开发者选项，可手动关闭窗口动画、过渡动画和动画程序时长缩放。返回助手核对读数。可按原值逐项恢复。这会改变全系统的过渡效果。
+| 遇到的问题 | 先做一件事 | 怎样恢复 |
+| --- | --- | --- |
+| 从设置或音乐应用回桌面时顿一下 | 如果桌面有 Apple Music「最近播放」大列表，长按外缘拖到「移除」。保留 4×1 播放控件，避免点到「卸载」 | 长按桌面空白处，从小组件重新添加。原空页和位置可能变化 |
+| QQ 音乐打开后几秒特别卡 | 保留标准版和当前布局。短时离开从 QQ 首页按 Home，避免划掉 QQ 卡片或清理全部造成重新冷启动 | 无设置变化。长时间保留服务可能增加耗电 |
+| 切换应用时动画拖得很长 | 在助手「概览」记下三项原值，按「调校」指引关闭窗口、过渡和动画程序时长缩放 | 手动改回记录值。使用脚本调整的用户用 `restore` 恢复 |
 
-用播放器文件管理器打开 APK，核对来源后按系统提示安装。若临时允许这个来源安装应用，用完可恢复原权限。助手没有申请 Android 权限，不联网，不读取曲库或账号，不启动音乐应用。卸载会删除助手内的原值笔记，手动和电脑端的改动需要分别恢复。助手的笔记与电脑脚本备份彼此独立。
+### 单台 M8T 实测
 
-### 电脑端
+![在同一固件下，桌面最慢帧耗时缩短 73.3%，热切回 QQ 动画时间缩短 26.6%，QQ 回桌面动画时间缩短 78.0%](docs/results.svg)
 
-使用可信电脑和 Google [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)。解压工具包，将官方 `platform-tools` 目录放在 `Run-M8T.cmd` 旁，或加入 PATH。只接一台 M8T，开启 USB 调试并在设备上核对电脑授权。双击 Windows 入口默认只读。PowerShell 进入解压目录后可逐条运行下列命令。
+| 测量项目 | 调整前 | 调整后 | 减少 | 每组次数 |
+| --- | ---: | ---: | ---: | ---: |
+| 设置回桌面，最慢帧中位数 | 154.38 ms | 41.15 ms | **73.3%** | 3 |
+| 热切回 QQ，末次动画结束均值 | 405.78 ms | 297.74 ms | **26.6%** | 5 |
+| QQ 回桌面，末次动画结束均值 | 511.71 ms | 112.67 ms | **78.0%** | 5 |
 
-```powershell
-.\Run-M8T.cmd check
-.\Run-M8T.cmd firmware
-.\Run-M8T.cmd status
-```
+两组实验都在 **同一台 V1.76** 上完成。首项移除了 4×3 大组件，当时 QQ 在后台使用大字布局。后两项在默认布局下将三项动画从 0.5 倍改为关闭。样本有限，不能据此推算固件升级收益、整机提速或音质变化。QQ 冷启动数秒后仍可能因等待内存回收出现长停顿。
 
-- `check` 显示版本、ART 编译状态、桌面组件、内存、热状态与动画。问号表示无法核实。
-- `firmware` 核对两份性能配置的摘要及八条内核接口的可见性。不会修改内核或服务。
-- **选择调整时**，先另存 `status` 显示的三个原值，再运行 `.\Run-M8T.cmd apply`。只关闭三项动画。已全关时跳过。执行期间不要拔线或手动改值。**需要恢复时**运行 `.\Run-M8T.cmd restore`，在升级前恢复。备份位于设备临时目录，可能被系统清理。遇到异常先看[恢复说明](adb/README.md)。
-- macOS 或 Linux 可使用 `adb -d shell -T sh -s -- check < adb/m8t.sh`。其他操作替换 `check`。脚本限定机型、设备代号、固件、SDK、主用户与普通 ADB shell 身份。工作结束后可关闭 USB 调试。
-- 有 Python 3.10+ 可运行 `python bench/frames.py --compare` 或 `python bench/frames.py --qq`，按提示手动操作。若平台工具仅解压在旁边，需追加 `--adb .\platform-tools\adb.exe`。查看[检测口径与工具路径](bench/README.md)。
+[逐轮匿名数据](docs/measurements/evidence.csv) · [测量口径和局限](docs/EVIDENCE.md) · [在自己的 M8T 上复测](bench/README.md)
 
-### 效果与边界
+## 快速开始
 
-单机对照中，移除 4×3 组件前后各从设置回桌面三次，700 毫秒内最慢帧的中位数从 **154.4 降到 41.1 毫秒**。数据仅针对这组桌面操作。QQ 启动时仍可能出现秒级停顿。未打包强制编译、降分辨率、锁频、禁用温控、后台限制、音乐数据清理或刷机操作。详见[实测与固件分析](docs/EVIDENCE.md)。
+### 只用播放器
+
+1. 核对下载后安装助手。若临时允许某个来源安装应用，可在安装后恢复原权限。
+2. 进入「固件」查看本机版本、电量和空间。需要更新时按[原厂升级指南](docs/UPDATE.md)操作。手动下载的原厂包可以在这里选择并核验。
+3. 已装 V1.76 可跳过刷写，进入「调校」。每次只改变一个项目，再到「复测」核对体感和数据。
+
+### 使用电脑
+
+**验固件包无需连接设备。** Windows 可右键 `Verify-M8T.ps1` 选择使用 PowerShell 运行。其他系统可用 `python firmware/verify.py "原厂文件.zip"`。[验包说明](firmware/README.md)
+
+**诊断和调校需要 ADB。** 将 Google [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) 解压为与 `Run-M8T.cmd` 同级的 `platform-tools` 文件夹，或加入 PATH。仅连接一台 M8T，在播放器上核对可信电脑的 USB 调试授权。Windows 双击入口默认只读。
+
+| PowerShell 命令 | 操作 |
+| --- | --- |
+| `.\Run-M8T.cmd check` | 只读查询版本、ART 编译、Apple Music 组件、动画、内存与热状态 |
+| `.\Run-M8T.cmd firmware` | 只读比对两份性能配置和八条系统路径，不能单凭路径判断加速效果 |
+| `.\Run-M8T.cmd status` | 查看并另存当前三项动画值和备份状态 |
+| `.\Run-M8T.cmd apply` | **可选写入**，先备份再关闭三项全局动画，已关闭则跳过 |
+| `.\Run-M8T.cmd restore` | **恢复原值**，成功核对后删除脚本备份 |
+
+macOS / Linux 从项目根目录执行 `adb -d shell -T sh -s -- check < adb/m8t.sh`。替换 `check` 可选其他模式。脚本只支持指定机型、1.76、Android 13、主用户和普通 ADB shell。用完可关闭 USB 调试。
+
+> [!WARNING]
+> 先另记三个原值。ADB 备份放在设备临时目录，可能被清理。升级系统前请恢复脚本所改的动画。助手内笔记和 ADB 备份相互独立，卸载助手会删除笔记。若中断，先看 [恢复与异常处理](adb/README.md)。
+
+## 验证、隐私与参与
+
+- 助手未声明 Android 权限。只读取系统版本、两款播放器应用版本、动画、电量、空间，以及你通过系统选择器指定的文件。官网链接交给外部浏览器。验包不解压、不上传。
+- 已在参考机验证助手从 1.0.0 升到 1.1.0、选择约 1.27 GB 原厂 ZIP 并匹配摘要。系统固件未刷写。动画写入和恢复使用模拟测试。详见[验证记录](docs/EVIDENCE.md)。
+- [构建与贡献指南](CONTRIBUTING.md) · [提交问题](https://github.com/Chihvane/M8T-Toolkit/issues/new/choose) · [MIT 许可](LICENSE)。独立社区项目，与山灵、腾讯和 Apple 无隶属关系。许可仅覆盖项目原创内容。
 
 ## English
 
-**M8T Toolkit** is an independent, offline companion for the Shanling M8T running Android 13, firmware 1.76. Keep standard QQ Music. No root, firmware flashing or replacement player is required. Install the signed APK using the Android file manager or extract the ZIP on a trusted computer. Never submit either file to the system updater.
-
-- [Release and checksums](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.0.0). Compare SHA-256 before installing. Revoke any temporary installation-source permission afterwards. The APK requests no Android permissions. It reads versions and animation values, stores optional local notes, and guides manual actions. Uninstallation removes those notes. It cannot restore changes made elsewhere.
-- For quick returns, leave QQ on its home tab and press Home. Dismissing a task or clearing all can force-stop the player. Keeping services alive may cost battery. For slow Home returns, check all pages for Apple Music Recently Played. Optionally remove that large widget while keeping the small playback controls. Restore from the widget picker. Layout may change.
-- Record the three scales before changing them in Developer options. To undo manual changes, set the three scales back individually. The companion cannot change global settings by itself.
-- Optional [ADB tools](adb/README.md) require official [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and one authorized USB device. Use the commands above on Windows or feed `adb/m8t.sh` over stdin on macOS/Linux. The default is read-only. Only `apply` and `restore` change system settings. Back up the three values separately. The on-device backup can be lost from temporary storage. Restore before firmware upgrades and disable debugging when finished.
-- One device showed shorter worst Home frames after widget removal. No claim is made about overall speed, audio quality or elimination of cold-start stalls. See [evidence and limitations](docs/EVIDENCE.md) and [manual frame tests](bench/README.md).
-
-## 构建与测试 · Build and test
-
-使用 Python 3.10+、JDK 17 或 21、Android SDK Platform 33、Build-Tools 34.0.0。在仓库根目录执行。Windows 脚本测试需要 Git for Windows 和 Windows PowerShell。构建不下载依赖。
-
-Use Python 3.10+, JDK 17 or 21, Android SDK Platform 33 and Build-Tools 34.0.0. Set `ANDROID_HOME` or pass `--sdk`. Run from the source root. Windows script tests require Git for Windows and Windows PowerShell. Builds run offline.
-
-```sh
-python build.py
-python -B -X utf8 adb/test_m8t.py
-python -B -X utf8 bench/test_frames.py
-python -B -X utf8 tests/test_windows.py
-```
-
-默认在 `dist/` 生成无签名 APK 并执行 Java 检查。自己的构建请使用自己的密钥。发布签名和系统固件签名相互独立。请勿上传密钥、设备备份、账号、音乐内容、原始日志和唯一标识符。
-
-The default build runs Java checks and writes an unsigned APK to `dist/`. To sign your own build, set `M8T_KS_PASS` privately and run `python build.py --keystore /path/to/your.p12 --alias m8t`. Use a PKCS12 with equal store and key passwords outside the repository. A different signing key prevents in-place updates. To verify the release, use [apksigner](https://developer.android.com/tools/apksigner) with `verify --verbose --print-certs`.
-
-**1.0.0 签名证书 SHA-256 / APK signer certificate SHA-256**
-
-```text
-2d503540325fd8aa30948b212b9652e414e6abce0cd4d043cb81b332ff239bd9
-```
-
-[MIT](LICENSE) · 与山灵、腾讯及 Apple 无隶属关系。反馈请只提供版本、步骤和匿名统计。Independent community project. Keep keys, backups, account data, raw logs, music files and unique identifiers out of issues and contributions.
+An independent, offline M8T firmware guide and tuning toolkit. Use [Shanling](https://en.shanling.com/download/123) for stock firmware. Install the APK for guidance or extract the toolkit ZIP on a computer. Never flash any GitHub asset. [Full English guide, results and recovery](docs/README.en.md) · [Releases](https://github.com/Chihvane/M8T-Toolkit/releases)

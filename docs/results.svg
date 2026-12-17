@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="404" viewBox="0 0 984 404" role="img" aria-labelledby="title desc">
+<title id="title">同一台 M8T 的三项耗时对照，单位毫秒</title>
+<desc id="desc">移除最近播放大组件，设置回桌面最慢帧中位数缩短 73.3%。动画 0.5 倍改为关闭，热切回 QQ 末次动画时间缩短 26.6%，QQ 回桌面缩短 78.0%。固件均为 1.76。</desc>
+<rect width="984" height="404" rx="18" fill="#101d22"/>
+<g font-family="Arial,'PingFang SC','Microsoft YaHei',sans-serif" fill="#f1f7f7">
+  <text x="32" y="44" font-size="24" font-weight="700">切换耗时</text>
+  <text x="153" y="43" fill="#aac2cb" font-size="17">毫秒 · 越短越好</text>
+  <rect x="551" y="29" width="22" height="12" rx="3" fill="#a4b9d2"/>
+  <text x="582" y="42" font-size="17">调整前</text>
+  <rect x="669" y="29" width="22" height="12" rx="3" fill="#68e5c2"/>
+  <text x="700" y="42" font-size="17">调整后</text>
+  <text x="893" y="43" font-size="17" text-anchor="middle" fill="#aac2cb">耗时缩短</text>
+  <path stroke="#314449" d="M32 66H952 M32 158H952 M32 250H952 M32 342H952"/>
+  <path stroke="#3b5259" d="M280 78V330"/>
+  <g><text x="32" y="105" font-size="21" font-weight="600">设置回桌面</text><text x="32" y="133" font-size="16" fill="#aac2cb">最慢帧中位数 · 每组 3 次</text>
+  <rect x="280" y="89" width="138.938" height="14" rx="5" fill="#a4b9d2"/><text x="430.94" y="102" font-size="18" fill="#a4b9d2" font-weight="600">154.4</text>
+  <rect x="280" y="117" width="37.031" height="14" rx="5" fill="#68e5c2"/><text x="329.03" y="130" font-size="18" fill="#68e5c2" font-weight="600">41.1</text>
+  <text x="893" y="120" font-size="27" font-weight="700" text-anchor="middle" fill="#68e5c2">73.3%</text></g>
+  <g><text x="32" y="197" font-size="21" font-weight="600">热切回 QQ 音乐</text><text x="32" y="225" font-size="16" fill="#aac2cb">动画结束均值 · 每组 5 次</text>
+  <rect x="280" y="181" width="365.200" height="14" rx="5" fill="#a4b9d2"/><text x="657.20" y="194" font-size="18" fill="#a4b9d2" font-weight="600">405.8</text>
+  <rect x="280" y="209" width="267.962" height="14" rx="5" fill="#68e5c2"/><text x="559.96" y="222" font-size="18" fill="#68e5c2" font-weight="600">297.7</text>
+  <text x="893" y="212" font-size="27" font-weight="700" text-anchor="middle" fill="#68e5c2">26.6%</text></g>
+  <g><text x="32" y="289" font-size="21" font-weight="600">QQ 音乐回桌面</text><text x="32" y="317" font-size="16" fill="#aac2cb">动画结束均值 · 每组 5 次</text>
+  <rect x="280" y="273" width="460.537" height="14" rx="5" fill="#a4b9d2"/><text x="752.54" y="286" font-size="18" fill="#a4b9d2" font-weight="600">511.7</text>
+  <rect x="280" y="301" width="101.403" height="14" rx="5" fill="#68e5c2"/><text x="393.40" y="314" font-size="18" fill="#68e5c2" font-weight="600">112.7</text>
+  <text x="893" y="304" font-size="27" font-weight="700" text-anchor="middle" fill="#68e5c2">78.0%</text></g>
+  <text x="32" y="379" font-size="16" fill="#b3c9ce">同一台 M8T  ·  固件均为 1.76  ·  首项移除 4×3 最近播放组件，后两项从 0.5 倍动画调为关闭</text>
+</g>
+</svg>
