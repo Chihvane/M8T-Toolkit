@@ -1,0 +1,11 @@
+<resources>
+    <string name="title">M8T Toolkit</string>
+    <style name="Theme.M8T" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">#73E5C2</item>
+        <item name="android:windowBackground">#0E171B</item>
+        <item name="android:statusBarColor">#0E171B</item>
+        <item name="android:navigationBarColor">#0E171B</item>
+        <item name="android:colorButtonNormal">#253439</item>
+    </style>
+</resources>
