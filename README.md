@@ -6,9 +6,9 @@
   <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1"><strong>下载 1.2 预览版</strong></a>　·　<a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0">稳定版 1.1.0</a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
 </div>
 
-**预览分支新增**　[查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+**预览分支新增**　[查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
 
-用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。两项检查均在播放器上过滤日志，无需重开应用。新增工具只在预览分支源码中提供。
+用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。三项检查都无需重开应用，新增工具只在预览分支源码中提供。
 
 > [!NOTE]
 > [系统与多应用指南 · 1.2 预览版](docs/SYSTEM.md)　查看系统负载、五款应用的启动记录、[缓存进程策略与恢复](adb/CACHE.md)和[单应用编译](adb/ART.md)。首页图表来自先前的桌面和动画调整，本次新增功能尚无整机提速结论。

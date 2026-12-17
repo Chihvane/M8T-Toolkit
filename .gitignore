@@ -39,6 +39,8 @@
 !/docs/measurements/system.csv
 !/docs/measurements/launch.csv
 !/docs/measurements/cache.csv
+!/docs/measurements/player_idle.csv
+!/docs/measurements/idle_plot.py
 !/docs/measurements/system.py
 !/docs/*.svg
 !/CHANGELOG.md

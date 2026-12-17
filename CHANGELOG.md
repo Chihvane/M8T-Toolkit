@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- 新增[停播后 CPU 检查](bench/IDLE.md)，分别显示主进程、其他进程的区间占用和冻结状态。附 QQ 音乐单机记录。保留既有缓存设置和发行包。
+- [Player idle check](bench/IDLE.md#english) separates main and companion CPU usage from point-in-time freeze flags. Includes a single-device QQ Music case study. No changes to the cache preset or release assets.
+
 - 新增[应用启动记录](bench/LAUNCH.md)，只读查看选定应用的首次显示耗时和主进程事件。已在 M8T V1.76 上测试预览版 APK 的安装、冷启动和卸载。
 - [Launch history](bench/LAUNCH.md#english) reports first displays and matching process events for one selected app. Tested preview APK installation, cold starts and removal on M8T V1.76.
 
