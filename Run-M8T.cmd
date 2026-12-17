@@ -20,9 +20,15 @@ if /i "%~1"=="cache-check" (
     set "tool=cache"
     set "action=check"
 )
-if /i "%~1"=="cache-early" (
+if /i "%~1"=="cache-exits" (
     set "tool=cache"
-    set "action=early"
+    set "action=exits"
+)
+if /i "%~1"=="cache-early" (
+    echo cache-early is retired. Early freezing can interrupt playback services.
+    echo No device was contacted. Use Run-M8T.cmd cache-check to inspect the current setting.
+    echo Only if the toolkit marker and override match, use Run-M8T.cmd cache-restore and check again.
+    goto done
 )
 if /i "%~1"=="cache-restore" (
     set "tool=cache"
@@ -59,8 +65,8 @@ for /f "tokens=2 delims=:." %%C in ('%SystemRoot%\System32\chcp.com') do set "sa
 if defined savedCP "%SystemRoot%\System32\chcp.com" 65001 >nul
 echo M8T Toolkit - %tool% %action% via USB
 if "%action%"=="apply" echo Turning off three system animations. Keep the original values for restore.
-if "%tool%"=="cache" if "%action%"=="early" echo Shortening the system cached app delay. Background jobs and notifications may be delayed.
-if "%tool%"=="cache" if "%action%"=="restore" echo Restoring the stock cached app delay.
+if "%tool%"=="cache" if "%action%"=="exits" echo Read-only summary of historical exit counts for eight music players.
+if "%tool%"=="cache" if "%action%"=="restore" echo Checking the toolkit marker and override before restoring the cached app delay.
 if "%tool%"=="m8t" if "%action%"=="restore" echo Restoring three system animations from the on-device backup.
 "%adb%" -d shell -T sh -s -- %action% < "%script%"
 set "result=%errorlevel%"
@@ -74,7 +80,8 @@ goto done
 
 :usage
 echo Usage: Run-M8T.cmd [check ^| firmware ^| status ^| apply ^| restore]
-echo        Run-M8T.cmd [cache-check ^| cache-early ^| cache-restore ^| art-check]
+echo        Run-M8T.cmd [cache-check ^| cache-exits ^| cache-restore ^| art-check]
+echo        cache-exits is optional. The default check does not read exit history.
 :done
 if defined waitForKey pause
 exit /b %result%

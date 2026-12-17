@@ -2,7 +2,7 @@
 
 [English](#english) · [系统调校](../docs/SYSTEM.md) · [匿名记录](../docs/measurements/present.csv) · [离线复算](../docs/measurements/scroll_check.py)
 
-**适合排查列表起滑慢或滑动不均匀。** 在原有 `app_window.py` 命令后加 `--scroll`，对照应用绘制统计和 Android 合成器的实际显示记录。无需安装新 APK，工具不会切换管线或操作屏幕。此功能随预览分支源码提供。
+**适合排查列表起滑慢或滑动不均匀。** 在原有 `app_window.py` 命令后加 `--scroll`，对照应用绘制统计和 Android 合成器的实际显示记录。无需安装新 APK，工具不会切换管线或操作屏幕。此功能随 beta.2 电脑工具包和预览分支源码提供。
 
 ## 使用方法
 

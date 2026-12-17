@@ -36,9 +36,16 @@ node lpm_bias /sys/module/lpm_levels/parameters/bias_hyst
 node cpu_old /sys/module/msm_performance/parameters/cpu_min_freq
 node cpu_board /sys/kernel/msm_performance/parameters/cpu_min_freq
 dumpsys activity settings 2>/dev/null | awk -F= '
-/^[ \t]*use_freezer=(true|false)$/ {f=$2}
-/^[ \t]*freeze_debounce_timeout=[0-9]+$/ {t=$2}
-END {if (f!="" && t!="") print "freezer",f,"timeout_ms",t; else print "freezer unknown"}'
+/^[ \t]*use_freezer=(true|false)$/ {f=$2; flags++}
+/^[ \t]*freeze_debounce_timeout=[0-9]+$/ {t=$2; delays++}
+END {
+    if (flags==1 && delays==1) print "freezer",f,"timeout_ms",t
+    else print "freezer unknown"
+    if (delays==1 && t=="120000") {
+        print "WARNING 120000 ms may interrupt playback services. The value alone cannot identify its source."
+        print "Use cache-check to verify the toolkit marker and override. See adb/CACHE.md. No changes made."
+    }
+}'
 # Emit counters only. No serial, raw lines, time stamps, package IDs or paths.
 perf=$(pidof vendor.qti.hardware.perf-hal-service 2>/dev/null)
 case "$perf" in ''|*[!0-9]*) echo 'performance_events unknown';;

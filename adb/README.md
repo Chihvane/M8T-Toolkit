@@ -1,6 +1,6 @@
 # M8T 系统检查与动画调整 · System checks and animation controls
 
-下文专指 `m8t.sh`。另有[缓存进程策略与恢复](CACHE.md)及[单应用画像编译](ART.md)。This page covers `m8t.sh`. See [cached app policy](CACHE.md#english) and [single-app ART](ART.md#english) for separate, optional scripts.
+下文专指 `m8t.sh`。另有[旧版缓存策略检查与恢复](CACHE.md)及[单应用画像编译](ART.md)。This page covers `m8t.sh`. See [legacy cache policy recovery](CACHE.md#english) and [single-app ART](ART.md#english) for separate scripts. The early freeze option has been retired.
 
 这份脚本适用于 **Shanling M8T、固件 1.76、Android 13（SDK 33）**。它要求当前用户为 0，USB 调试使用普通 ADB shell（UID 2000）。不需要 Root。只连接一台已授权的播放器，使用可信电脑与 Android SDK Platform-Tools。
 

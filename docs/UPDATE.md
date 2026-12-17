@@ -17,7 +17,7 @@
 
 ## 操作前
 
-1. 备份重要音乐、歌单和设置。如果曾用本工具关闭动画，先在原固件上运行 `Run-M8T.cmd status`，有备份时用 `Run-M8T.cmd restore` 恢复。若使用过 1.2 的两分钟策略，先用 `Run-M8T.cmd cache-check` 确认本工具的标记和覆盖值，再用 `Run-M8T.cmd cache-restore` 恢复并核对。详见[异常处理](../adb/CACHE.md)。换固件后这些脚本可能拒绝执行。
+1. 备份重要音乐、歌单和设置。如果曾用本工具关闭动画，先在原固件上运行 `Run-M8T.cmd status`，有备份时用 `Run-M8T.cmd restore` 恢复。若使用过 1.2 的两分钟策略，先用 `Run-M8T.cmd cache-check` 确认本工具的标记和覆盖值，再用 `Run-M8T.cmd cache-restore` 恢复并重新执行 `Run-M8T.cmd cache-check`，确认 600000 ms 且无标记和锁。仅升级 APK 不会恢复这一项。详见[异常处理](../adb/CACHE.md)。换固件后这些脚本可能拒绝执行。
 2. 中国站标注至少 20% 电量和 5 GB 空间，国际站建议充满电。本指南建议充满电，复制完成后内部可用空间仍不少于 5 GB。助手显示打开页面时的参考读数。
 3. 暂停播放和传输，确认原厂更新适用于本机。官方列出的改动涉及 Wi-Fi 文件夹传输、扫描、USB 输出和蓝牙等。原厂也说明中国市场版本可能增加 Viper HiFi 应用。[查看山灵更新说明](https://en.shanling.com/download/123)
 

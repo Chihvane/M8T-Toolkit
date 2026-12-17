@@ -25,6 +25,7 @@ public final class MainActivity extends Activity {
     private static final String QQ = "com.tencent.qqmusic", APPLE = "com.apple.android.music";
     private final String[] current = new String[3];
     private String qq, apple;
+    private String appVersion = "?";
     private int page, position;
     private boolean zh, matched;
     private SharedPreferences notes;
@@ -113,6 +114,10 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
+        try {
+            String name = getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+            if (name != null && !name.isEmpty()) appVersion = name;
+        } catch (PackageManager.NameNotFoundException | SecurityException ignored) {}
         notes = getSharedPreferences("local",MODE_PRIVATE);
         zh = notes.getBoolean("zh", Locale.getDefault().getLanguage().equals("zh"));
         if (b != null) { page=b.getInt("page"); position=b.getInt("y"); }
@@ -159,13 +164,37 @@ public final class MainActivity extends Activity {
         }
         progressLabel=null; progressBar=null;
         if (page==0) overview(); else if(page==1) firmware(); else if(page==2) tune(); else verify();
-        label(body,s("独立社区项目  /  1.2.0-beta.1  ·  离线运行","Independent project  /  1.2.0-beta.1  ·  Offline"),
+        label(body,s("独立社区项目","Independent project")+"  /  "+appVersion+"  ·  "+s("离线运行","Offline"),
             12,PALE,false).setGravity(Gravity.CENTER);
         setContentView(root);
         final ScrollView view=scroll;
         view.post(()->view.scrollTo(0,y));
     }
+    private void cacheRecovery() {
+        String steps=s(
+            "仅限用旧版电脑工具执行过 cache-early 的原机。更新或卸载助手不会恢复系统设置。\n\n"+
+            "在新版工具包目录打开 Windows 命令提示符（cmd），依次运行以下命令。\n\n"+
+            "1. Run-M8T.cmd cache-check\n"+
+            "仅当工具确认原机恢复标记和当前 120000 ms 覆盖值均匹配时继续。若不匹配或无法确认，请停止。\n\n"+
+            "2. Run-M8T.cmd cache-restore\n\n"+
+            "3. Run-M8T.cmd cache-check\n"+
+            "确认已恢复原厂 600000 ms（10 分钟），且恢复标记已移除。",
+            "Only for the original player where you used cache-early. Updating or uninstalling this APK leaves system settings unchanged.\n\n"+
+            "Open Windows Command Prompt (cmd) in the new toolkit folder and run these commands.\n\n"+
+            "1. Run-M8T.cmd cache-check\n"+
+            "Continue only if the tool confirms both the original device marker and the 120000 ms override. Stop on any mismatch or uncertainty.\n\n"+
+            "2. Run-M8T.cmd cache-restore\n\n"+
+            "3. Run-M8T.cmd cache-check\n"+
+            "Confirm the stock 600000 ms (10 minutes) and removal of the marker.");
+        new AlertDialog.Builder(this).setTitle(s("用电脑恢复冻结等待","Restore the freeze delay on a PC"))
+            .setMessage(steps).setPositiveButton(android.R.string.ok,null).show();
+    }
     private void overview() {
+        LinearLayout notice=card();
+        label(notice,s("已撤回 2 分钟冻结选项","2-minute freeze option retired"),16,GOLD,true);
+        para(notice,s("实测中，系统曾在冻结期间终止 QQ 音乐播放进程。若用过旧版 cache-early，请用电脑检查并恢复。",
+            "Android terminated a frozen QQ Music playback process during testing. If you used cache-early, check and restore it on a PC."));
+        button(notice,s("查看电脑恢复步骤","View PC recovery steps"),false,v->cacheRecovery());
         LinearLayout info=card();
         label(info,matched?s("参考机型与版本匹配","Reference build matched"):
             s("参考版本  M8T / 1.76","Tested on M8T / 1.76"),13,matched?MINT:GOLD,true);
@@ -318,8 +347,8 @@ public final class MainActivity extends Activity {
         button(official,s("国际站  ·  M8T","International  ·  M8T"),false,v->official(true));
         LinearLayout steps=card();
         title(steps,s("升级前核对","Before an update"));
-        para(steps,s("仅在原厂确认可升级时操作。先备份数据，恢复助手脚本调整过的动画，充满电。复制后仍须留足 5 GB 空间。",
-            "Proceed only for an eligible update. Back up data, restore script changes and fully charge. Keep at least 5 GB free after copying."));
+        para(steps,s("仅在原厂确认可升级时操作。先备份数据、恢复脚本调整过的动画并充满电。若用过 cache-early，请先按概览里的电脑步骤恢复冻结等待。复制后仍须留足 5 GB 空间。",
+            "Check update eligibility, back up data, restore animation changes and fully charge. If you used cache-early, first follow the PC recovery steps in Status. Keep at least 5 GB free after copying."));
         if (device==Firmware.Device.OLDER && result!=Firmware.WRONG_HASH && result!=Firmware.WRONG_SIZE && result!=Firmware.ERROR) {
             para(steps,s("在线更新可进「技术支持 → 固件升级 → 在线升级」。本地更新只用山灵原包，整包不解压放到机身存储根目录，核对后在「本地升级」里选它。按系统提示完成，勿中断。",
                 "Use Support → Update → Online Update. For local update, copy the original ZIP intact to the internal storage root. Verify it, choose Local Update, and follow device prompts without interruption."));
@@ -396,8 +425,8 @@ public final class MainActivity extends Activity {
         button(common,s("查看系统与常用应用","System and apps"),false,v->systemReport());
         LinearLayout task=card();
         title(task,s("01   保留 QQ 音乐任务","01   Keep the QQ task"));
-        para(task,s("用标准版即可。短时切换时，先回 QQ 首页，再按系统 Home。避免划掉 QQ 卡片或清理全部，桌面可能强停应用，下次要重新加载。长时间闲置时留意耗电。",
-            "Stay on the standard edition. For short breaks, return to the QQ home tab and press Home. Swiping the task away or clearing all can force a cold start. Keeping it alive may cost battery."));
+        para(task,s("使用标准版时，短时切换可先回 QQ 首页，再按系统 Home。划掉卡片或清理全部可能触发冷启动。保留卡片也无法保证播放进程持续运行。长时间闲置时留意耗电。",
+            "In the standard edition, return to the QQ home tab and press Home for short breaks. Clearing tasks may force a cold start. Keeping the task cannot guarantee the playback process stays alive. Watch for idle battery drain."));
         LinearLayout widget=card();
         title(widget,s("02   检查桌面小组件","02   Check home widgets"));
         para(widget,s("手动检查所有桌面页。如果有 Apple Music「最近播放」大列表（通常 4×3），可长按外缘拖到「移除」。保留 4×1 播放控件，避开「卸载」。没有列表就跳过。",
@@ -427,12 +456,13 @@ public final class MainActivity extends Activity {
             "Median worst frame within 700 ms of returning Home, three runs each before and after removing Recently Played. Results are specific to this test."));
         LinearLayout pc=card();
         title(pc,s("可选的电脑工具","Optional PC tools"));
-        para(pc,s("开源包内的 check 读取组件和编译状态。apply 只关闭三项动画，restore 使用同机备份恢复。bench 可在电脑上测帧。助手不运行这些命令。",
-            "The companion check reads widgets and ART status. apply disables only animations. restore uses the on-device backup. bench samples frames. These tools run separately."));
+        para(pc,s("check 读取组件和编译状态。apply 关闭三项动画，restore 只用同机备份恢复动画。bench 可测帧。助手不运行这些电脑命令。",
+            "check reads widgets and ART status. apply disables animations. restore only restores animation scales from the on-device backup. bench samples frames. The app runs none of these PC commands."));
+        button(pc,s("旧版冻结策略恢复步骤","Legacy freeze recovery"),false,v->cacheRecovery());
         para(pc,"github.com/Chihvane/M8T-Toolkit");
         button(pc,s("复制无标识摘要","Copy summary without IDs"),false,v->{
             read();
-            String summary="M8T Toolkit 1.2.0-beta.1\nReference build match = "+matched+
+            String summary="M8T Toolkit "+appVersion+"\nReference build match = "+matched+
                 "\nQQ Music = "+qq+"\nApple Music = "+apple+
                 "\nWindow / Transition / Animator = "+String.join(" / ",current);
             ClipboardManager c=getSystemService(ClipboardManager.class);

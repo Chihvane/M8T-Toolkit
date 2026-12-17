@@ -7,7 +7,7 @@
 ## 在电脑上查看
 
 1. 使用主用户、Android 13、原厂 V1.76 的 M8T。电脑需要 Python 3.10+ 和 Google [Platform-Tools](https://developer.android.com/tools/releases/platform-tools)。只连接这一台已授权 USB 调试的播放器。
-2. 下载[预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)，在电脑解压，进入包含 `bench` 的目录。该功能在分支源码中，旧版工具包没有这个脚本。
+2. 下载[预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)，在电脑解压，进入包含 `bench` 的目录。也可使用 beta.2 电脑工具包。
 3. 运行下面第一条命令，从菜单按编号选择应用。也可单独运行其他任意一条命令，直接查询对应应用。必要时在命令末尾追加 `--adb "adb 的完整路径"`。结束后可关闭 USB 调试。
 
 ```sh

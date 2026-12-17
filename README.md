@@ -2,13 +2,16 @@
   <img src="docs/mark.svg" width="68" height="68" alt="">
   <h1>M8T Toolkit · 山灵 M8T 流畅助手</h1>
   <p>原厂固件升级向导 · 离线验包 · 可回滚调校 · 帧耗时复测</p>
-  <p><strong>助手 1.2.0-beta.1 预览版</strong>　/　Android 13　/　参考固件 V1.76　/　MIT</p>
-  <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.1"><strong>下载 1.2 预览版</strong></a>　·　<a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0">稳定版 1.1.0</a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
+  <p><strong>助手 1.2.0-beta.2 预览版</strong>　/　Android 13　/　参考固件 V1.76　/　MIT</p>
+  <p><a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.2"><strong>下载 1.2 预览版</strong></a>　·　<a href="https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0">稳定版 1.1.0</a>　·　<a href="docs/UPDATE.md">升级指南</a>　·　<a href="docs/EVIDENCE.md">实测方法</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="docs/README.en.md">English</a></p>
 </div>
 
-**预览分支新增**　[查滑动不跟手](bench/SCROLL.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+> [!WARNING]
+> **用过旧版 `cache-early` 的用户请先[恢复原厂等待](adb/CACHE.md)。** 停播期间，Android 先后两次终止已冻结的 QQ 音乐播放进程。beta.2 撤回了提前冻结选项。只安装或卸载 APK 不会撤销旧设置。没有运行过这条电脑命令的用户无需操作。
 
-用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。这三项检查都无需重开应用。滑动检查需要手动打开目标列表。新增脚本在预览分支源码中提供。
+**预览版诊断**　[查滑动不跟手](bench/SCROLL.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+
+用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。这三项检查都无需重开应用。滑动检查需要手动打开目标列表。这些脚本收录在 beta.2 电脑工具包和预览分支源码中。
 
 [**M8T Frame Lab 0.2.0 · 可选的独立 APK**](bench/cores/README.md)　用模拟列表对比四种 CPU 调度方式。主线程限用大核时，固定计算中位耗时从 9.72 降到 5.57 ms，四轮超时帧从 1/192 变为 0/192，另一次复测却从 1/48 增至 2/48。单机实验仅影响测试程序，日常调校请看下方指南。
 
@@ -22,11 +25,11 @@
 
 ## 下载
 
-### 1.2.0-beta.1 预览版
+### 1.2.0-beta.2 预览版
 
-[播放器 APK](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/M8T-Toolkit-1.2.0-beta.1.apk) · [电脑工具包 ZIP](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/M8T-Toolkit-1.2.0-beta.1.zip) · [SHA-256](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.1/SHA256SUMS-v1.2.0-beta.1.txt)
+[播放器 APK](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.2/M8T-Toolkit-1.2.0-beta.2.apk) · [电脑工具包 ZIP](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.2/M8T-Toolkit-1.2.0-beta.2.zip) · [SHA-256](https://github.com/Chihvane/M8T-Toolkit/releases/download/v1.2.0-beta.2/SHA256SUMS-v1.2.0-beta.2.txt)
 
-APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记请先另记，回装低版本可能需要卸载。缓存策略可以撤回，单次画像编译不能保证逐字节恢复。预览版 APK 已在 M8T V1.76 上全新安装、核对文件摘要、冷启动并卸载。未测试从 1.1.0 升至预览版。
+APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记请先另记，回装低版本可能需要卸载。单次画像编译无法保证逐字节恢复。已在 M8T V1.76 上从 beta.1 覆盖升级到 beta.2，核对安装包、笔记保留与中英文指引，并卸载测试助手。
 
 ### 稳定版 1.1.0 与原厂固件
 
@@ -41,14 +44,14 @@ APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记�
 
 | 遇到的问题 | 先做一件事 | 怎样恢复 |
 | --- | --- | --- |
-| 停播后切换到其他应用，熄屏仍有耗电 | 预览版可[观察缓存进程](adb/CACHE.md)。仅对确有持续 CPU 消耗且已进入缓存的情况考虑两分钟策略 | `cache-restore`。该策略影响全机，后台通知或任务可能延迟 |
+| 停播后切换到其他应用，熄屏仍有耗电 | 用[停播负载检查](bench/IDLE.md)区分主进程和播放服务。保留原厂冻结等待 | 检查只读。曾主动启用两分钟等待的用户请看[恢复步骤](adb/CACHE.md) |
 | 从设置或音乐应用回桌面时顿一下 | 如果桌面有 Apple Music「最近播放」大列表，长按外缘拖到「移除」。保留 4×1 播放控件，避免点到「卸载」 | 长按桌面空白处，从小组件重新添加。原空页和位置可能变化 |
 | QQ 音乐打开后几秒特别卡 | 保留标准版和当前布局。短时离开从 QQ 首页按 Home，避免划掉 QQ 卡片或清理全部造成重新冷启动 | 无设置变化。长时间保留服务可能增加耗电 |
 | 切换应用时动画拖得很长 | 在助手「概览」记下三项原值，按「调校」指引关闭窗口、过渡和动画程序时长缩放 | 手动改回记录值。使用脚本调整的用户用 `restore` 恢复 |
 
 ### 单台 M8T 实测
 
-**1.2 预览版新增实测。** Apple Music Classical 已退到缓存仍占用约 27%–29% 单核。缩短系统等待后，冻结期间连续 32 秒未增加 CPU 时间。原进程正常切回，耗时 261 ms，原设置下两次为 218 和 277 ms。这个结果仅验证特定后台负载下降。[测量和限制](adb/CACHE.md) · [五款应用启动记录](docs/SYSTEM.md)
+**后台负载与回切可靠性。** 在一次 Apple Music Classical 实验中，已冻结的进程连续 32 秒没有增加 CPU 时间。QQ 音乐有两次冻结中的播放进程被终止。系统分别在 1.197 秒、1.128 秒后记录到新进程启动，原任务仍在。观察期间均未播放，不能据此推算音频中断或整机提速。[时间线和限制](adb/CACHE.md) · [五款应用启动记录](docs/SYSTEM.md)
 
 以下为早期桌面与动画对照，分别测量不同操作。
 
@@ -87,7 +90,8 @@ APK 只提供离线查看和引导，系统策略需要电脑。应用内笔记�
 | `.\Run-M8T.cmd restore` | **恢复原值**，成功核对后删除脚本备份 |
 | `.\Run-M8T.cmd art-check` | 1.2 预览版。只读检查八款播放器的编译状态 |
 | `.\Run-M8T.cmd cache-check` | 1.2 预览版。只读查询全局缓存进程冻结等待与恢复标记 |
-| `.\Run-M8T.cmd cache-early` | **可选系统写入**，将符合条件的进程等待缩短为两分钟，可能延迟后台任务和通知。请先读[风险与条件](adb/CACHE.md) |
+| `.\Run-M8T.cmd cache-exits` | 可选只读，在播放器上汇总八款应用的冻结终止次数。详见[判读方法](adb/CACHE.md) |
+| `.\Run-M8T.cmd cache-early` | **已停用**。旧版压缩包仍可能含有该入口，请改用 beta.2 |
 | `.\Run-M8T.cmd cache-restore` | **恢复缓存策略**，仅撤销对应的两分钟覆盖值，核对系统恢复十分钟等待 |
 
 macOS / Linux 从项目根目录执行 `adb -d shell -T sh -s -- check < adb/m8t.sh`。前五项使用 `m8t.sh`。另见[缓存进程策略](adb/CACHE.md)和[单应用编译](adb/ART.md)。脚本只支持指定机型、1.76、Android 13、主用户和普通 ADB shell。用完可关闭 USB 调试。

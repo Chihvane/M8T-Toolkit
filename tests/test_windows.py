@@ -97,7 +97,7 @@ class WindowsLauncher(unittest.TestCase):
         self.stub(self.tools)
         self.invoke(["cache-check"],expected=2)
         self.assertFalse(self.args_file.exists())
-        for tool,actions in (("cache",("check","early","restore")), ("art",("check",))):
+        for tool,actions in (("cache",("check","restore")), ("art",("check",))):
             self.script=self.folder / "adb" / (tool+".sh")
             shutil.copyfile(ROOT / "adb" / (tool+".sh"),self.script)
             for action in actions:
@@ -105,7 +105,40 @@ class WindowsLauncher(unittest.TestCase):
                 self.sent(action)
                 self.assertNotIn(b"system animations",output)
         for action in ("cache-apply","early","art-optimize","cache-restore extra"):
-            self.invoke([action],expected=2)
+            self.assertNotIn(b"cache-early", self.invoke([action], expected=2))
+            self.assertFalse(self.args_file.exists())
+
+    def test_retired_cache_action_never_calls_adb(self):
+        # Reject even when neither the script nor the bridge has been extracted.
+        self.assertIn(b"cache-early is retired", self.invoke(["cache-early"], expected=2))
+        self.stub(self.tools)
+        shutil.copyfile(ROOT / "adb" / "cache.sh", self.folder / "adb" / "cache.sh")
+        for action in ("cache-early", "CACHE-EARLY", "Cache-Early"):
+            with self.subTest(action=action):
+                out = self.invoke([action], expected=2)
+                self.assertIn(b"cache-early is retired", out)
+                self.assertIn(b"cache-check", out)
+                self.assertIn(b"marker and override match", out)
+                self.assertIn(b"cache-restore", out)
+                self.assertFalse(self.args_file.exists())
+                self.assertFalse((self.folder / "stdin.bin").exists())
+
+    def test_cache_exit_history_is_opt_in(self):
+        self.stub(self.tools)
+        cache = self.folder / "adb" / "cache.sh"
+        shutil.copyfile(ROOT / "adb" / "cache.sh", cache)
+        notice = b"Read-only summary of historical exit counts for eight music players"
+        self.assertNotIn(notice, self.invoke([]))
+        self.sent("check")
+        self.script = cache
+        self.assertNotIn(notice, self.invoke(["cache-check"]))
+        self.sent("check")
+        self.assertIn(notice, self.invoke(["cache-exits"]))
+        self.sent("exits")
+        self.invoke(["CACHE-EXITS"], expected=17, rc=17)
+        self.sent("exits")
+        for args in (["exits"], ["cache-exits", "restore"], ["cache-exits", ""]):
+            self.assertIn(b"cache-exits is optional", self.invoke(args, expected=2))
             self.assertFalse(self.args_file.exists())
 
     def test_missing_or_bad_input(self):

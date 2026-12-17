@@ -2,7 +2,14 @@
 
 助手版本与播放器的固件版本分别编号。The toolkit and device firmware have independent version numbers.
 
-## 预览分支 · Unreleased
+## [1.2.0-beta.2](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.2.0-beta.2) · 预发布 / Pre-release
+
+- **撤回提前冻结。** 观察到两次停播状态下的播放进程终止。请按[原机恢复指南](adb/CACHE.md)核对标记。升级 APK 不会自动恢复系统设置。
+- **Early freezing retired.** Android terminated a frozen playback process twice while playback was stopped. Follow the [recovery steps](adb/CACHE.md#english) on the original player. An APK update alone leaves the system setting unchanged.
+- 新增可选只读命令 `cache-exits`，汇总八款播放器有限的历史退出记录。Optional, on-device counts of retained exit records for eight players. No raw history is returned.
+- 助手概览新增双语恢复指引。The helper now explains recovery in Chinese and English.
+
+### 本次电脑工具包包含的预览分支改动 · Preview tools included in the desktop ZIP
 
 - [滑动时间检查](bench/SCROLL.md)把同一列表的应用帧与显示时间逐项对照。附系统设置的 12 次冷启动和 48 次滑动记录，以及离线复算。保留默认渲染设置。
 - [Scroll timing](bench/SCROLL.md#english) matches one list's app frames to presentation timestamps. Includes 12 Settings starts, 48 gestures and offline verification. Default rendering retained.
@@ -10,8 +17,8 @@
 - [M8T Frame Lab 0.2.0](bench/cores/README.md) 为独立实验 APK。附四种线程分配的帧统计、8 次设置启动对照、可选 DEX 采样器源码和离线复算。原助手及固件保持不变。
 - [M8T Frame Lab 0.2.0](bench/cores/README.md#english) adds a separate opt-in benchmark, frame aggregates, eight Settings launches, DEX sampler source and offline checks. Existing toolkit packages and firmware are unchanged.
 
-- 新增[停播后 CPU 检查](bench/IDLE.md)，分别显示主进程、其他进程的区间占用和冻结状态。附 QQ 音乐单机记录。保留既有缓存设置和发行包。
-- [Player idle check](bench/IDLE.md#english) separates main and companion CPU usage from point-in-time freeze flags. Includes a single-device QQ Music case study. No changes to the cache preset or release assets.
+- 新增[停播后 CPU 检查](bench/IDLE.md)，分别显示主进程、其他进程的区间占用和冻结状态。附 QQ 音乐单机记录。历史参数仅用于解释当时的对照。
+- [Player idle check](bench/IDLE.md#english) separates main and companion CPU usage from point-in-time freeze flags. Includes a single-device QQ Music case study. The settings in the measurements are historical.
 
 - 新增[应用启动记录](bench/LAUNCH.md)，只读查看选定应用的首次显示耗时和主进程事件。已在 M8T V1.76 上测试预览版 APK 的安装、冷启动和卸载。
 - [Launch history](bench/LAUNCH.md#english) reports first displays and matching process events for one selected app. Tested preview APK installation, cold starts and removal on M8T V1.76.
@@ -26,7 +33,7 @@
 - [系统与应用](docs/SYSTEM.md)显示温控、省电、可用内存和 14 项应用与组件版本。System status and a bounded list of app and component versions.
 - 电脑端可读 CPU 策略、资源压力、历史帧统计及单应用观察窗口。Read CPU policy, pressure, graphics history and manual app samples on a computer.
 - [单应用 ART](adb/ART.md)默认只读。仅显式请求时允许为符合条件的一款应用请求画像编译，无法精确回退。Single-app profile compilation is opt-in and has no exact rollback.
-- [全机缓存进程等待策略](adb/CACHE.md)允许单独检查、尝试两分钟等待及恢复。Separate, opt-in cached app delay and recovery.
+- 旧版曾提供两分钟冻结等待，[现已撤回](adb/CACHE.md)。The old two-minute freeze delay was withdrawn in beta.2.
 - 未包含系统镜像、厂商文件或刷写功能。No firmware image, vendor files or flashing support.
 
 ## [1.1.0](https://github.com/Chihvane/M8T-Toolkit/releases/tag/v1.1.0)

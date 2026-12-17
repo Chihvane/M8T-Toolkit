@@ -11,7 +11,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / "app"
 OUT = ROOT / "dist"
-NAME = "M8T-Toolkit-1.2.0-beta.1"
+VERSION = "1.2.0-beta.2"
+VERSION_CODE = 4
+NAME = "M8T-Toolkit-" + VERSION
 
 
 def run(*args, capture=False):
@@ -75,7 +77,9 @@ def main():
         run(align, "-c", "4", aligned)
         info = run(aapt, "dump", "badging", aligned, capture=True)
         perms = run(aapt, "dump", "permissions", aligned, capture=True)
-        if b"uses-permission" in perms or b"org.m8tcommunity.smooth" not in info or \
+        if b"uses-permission" in perms or b"package: name='org.m8tcommunity.smooth'" not in info or \
+                f"versionCode='{VERSION_CODE}'".encode("ascii") not in info or \
+                f"versionName='{VERSION}'".encode("ascii") not in info or \
                 b"launchable-activity: name='org.m8tcommunity.smooth.MainActivity'" not in info:
             raise RuntimeError("Unexpected Android manifest")
         with zipfile.ZipFile(aligned) as apk:

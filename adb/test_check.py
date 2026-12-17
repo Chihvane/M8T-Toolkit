@@ -24,7 +24,8 @@ getprop() {
 cat() { echo "$chip"; }
 uname() { echo 5.15.137-test; }
 sha256sum() { echo "abc secret"; }
-dumpsys() { echo use_freezer=true; echo freeze_debounce_timeout=120000; echo secret; }
+dumpsys() { printf '%s\n' "$cache_state"; echo secret; }
+device_config() { echo "unexpected device_config call" >&2; return 1; }
 pidof() { echo "$service"; }
 logcat() {
     echo "100.001 777 13 E ANDR-PERF-RESOURCEQS: secret Failed to apply optimization here [6, 0]"
@@ -48,6 +49,7 @@ cd one || exit 7
 class TestCheck(unittest.TestCase):
     def run_fake(self, *, expected=0, span=12, **options):
         env = dict(os.environ, who="2000", usr="0", hz="100", fw="1.76", chip="394", service="777")
+        env["cache_state"] = "use_freezer=true\nfreeze_debounce_timeout=120000"
         for k in ("ENV", "BASH_ENV"):
             env.pop(k, None)
         env.update(options)
@@ -74,6 +76,7 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(expected, r.returncode, out)
         self.assertNotIn("secret", out)
         self.assertNotIn("evil", out)
+        self.assertNotIn("unexpected device_config call", out)
         return out
 
     def test_counts_and_redaction(self):
@@ -83,6 +86,24 @@ class TestCheck(unittest.TestCase):
         self.assertIn("freezer true timeout_ms 120000", out)
         self.assertIn("power_binary different", out)
         self.assertIn("sample complete", out)
+
+    def test_two_minute_delay_requires_separate_ownership_check(self):
+        for flag in ("true", "false"):
+            out = self.run_fake(cache_state=f"  use_freezer={flag}\n  freeze_debounce_timeout=120000")
+            self.assertIn(f"freezer {flag} timeout_ms 120000", out)
+            self.assertIn("value alone cannot identify its source", out)
+            self.assertIn("cache-check to verify the toolkit marker and override", out)
+            self.assertIn("No changes made", out)
+            self.assertNotIn("cache-restore", out)
+
+    def test_other_or_ambiguous_delay_is_not_the_retired_preset(self):
+        for value in ("600000", "90000", "1200000", "unknown", "120000\nfreeze_debounce_timeout=600000"):
+            out = self.run_fake(cache_state="use_freezer=true\nfreeze_debounce_timeout=" + value)
+            self.assertNotIn("WARNING 120000", out)
+            if value.isdigit():
+                self.assertIn("freezer true timeout_ms " + value, out)
+            else:
+                self.assertIn("freezer unknown", out)
 
     def test_identity_and_labels(self):
         for key, value in dict(who="0", usr="10", chip="467", hz="250", fw="1.77").items():

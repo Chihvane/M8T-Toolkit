@@ -1,4 +1,4 @@
-# 系统与多应用调校 · 1.2.0-beta.1
+# 系统与多应用调校 · 1.2.0-beta.2
 
 [中文首页](../README.md) · [English](#english) · [编译说明](../adb/ART.md) · [恢复动画](../adb/README.md) · [检测方法](../bench/README.md)
 
@@ -99,7 +99,7 @@ python -B -X utf8 bench/app_window.py com.apple.android.music
 
 ## 哪些操作会改变设备
 
-[全机缓存进程策略](../adb/CACHE.md)是独立实验。它只缩短符合条件的进程被系统冻结前的等待，可能推迟后台任务和通知。请先读恢复说明。助手 APK 不执行任何 ADB 命令。
+[缓存策略脚本](../adb/CACHE.md)仅供检查及恢复旧版设置。一次停播检查中，系统曾因冻结期间的同步调用终止 QQ 音乐播放进程。请保留原厂等待。助手 APK 不执行任何 ADB 命令。
 
 三个只读入口 `check`、`firmware`、`status` 不修改设置。原有 `apply` 仅关闭三项全局动画。按[恢复说明](../adb/README.md)先另记原值，再用同一台设备的备份执行 `restore`。这不会调整 CPU 或音频系统。
 
@@ -125,4 +125,4 @@ The window starts at the prompt. Keep the app visible through the result. Focus 
 
 Pressure stall time, paging and the filtered performance-service errors cover the entire system. They do not identify a caller. In one round each, Android Settings, Shanling Music, Apple Music, Classical and TIDAL showed the same first 18 resource request failures. See the [five samples](measurements/launch.csv). The 1.76 pattern matcher uses the order observed within 50 ms and separately looks for four resets about 400 ms later. This does not establish causality or the benefits of a firmware fix.
 
-No raw logs are saved or uploaded by the scripts. Review output for private app preferences before sharing. See [animation recovery](../adb/README.md), [cached app delay and recovery](../adb/CACHE.md#english) and [single-app ART](../adb/ART.md). Profile compilation is opt-in and cannot be reverted exactly. No firmware or CPU frequency changes are applied.
+No raw logs are saved or uploaded by the scripts. Review output for private app preferences before sharing. See [animation recovery](../adb/README.md), [retired freeze option and recovery](../adb/CACHE.md#english) and [single-app ART](../adb/ART.md). Profile compilation is opt-in and cannot be reverted exactly. No firmware or CPU frequency changes are applied.

@@ -7,7 +7,7 @@
 ## 在电脑上观察
 
 1. 适用设备为山灵 M8T 主用户、Android 13、原厂 V1.76。电脑需要 Python 3.10+ 和 Google [Platform-Tools](https://developer.android.com/tools/releases/platform-tools)。只连接一台已授权 USB 调试的 M8T。
-2. 下载[预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)，解压后进入包含 `bench` 的目录。脚本单独提供，不包含在已发布的 APK 和工具包里。
+2. 下载[预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)，解压后进入包含 `bench` 的目录。也可直接使用 beta.2 电脑工具包。
 3. 在应用中自行停播，等下载结束，回到桌面并熄屏。保持原应用运行。第一条命令会让你按编号选择播放器，也可直接用其他示例。观察期间尽量不要操作设备。
 
 ```sh
@@ -54,7 +54,7 @@ QQ 音乐标准版 21.0.7.3，熄屏、联网、USB 供电、停止播放。先�
 
 另按[Android 13 的广播处理](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-13.0.0_r1/services/core/java/com/android/server/am/BroadcastQueue.java#L947-L970)和[缓存进程处理](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-13.0.0_r1/services/core/java/com/android/server/am/CachedAppOptimizer.java#L1031-L1072)做了交叉核对。为每个进程选取观察窗口内可见的广播入队时间，按时间去重。从第一条起到窗口末尾，把每段间隔超过等待值的部分相加。B 组主进程估计可冻结 49.02 秒，系统事件合计 48.90 秒。C 组估计 59.05 秒，事件合计 58.75 秒。这只检验同批记录的时间关系，无法预测另一台设备的结果。
 
-每组只测一次。B、C 组的电量广播频次不同，USB 取样和周期性状态检查也可能改变结果。B 组期间系统还记录了两个其他缓存进程结束，事件缓冲区没有对应的崩溃或无响应记录，无法确定原因。没有验证真实播放恢复、其他应用通知或长时间使用，不能换算成续航或流畅度增幅。全机缩短等待可能影响其他应用的后台工作。工具包保留[既有的两分钟可选方案与恢复方法](../adb/CACHE.md)，未加入 15 秒或 30 秒选项。
+每组只测一次。B、C 组的电量广播频次不同，USB 取样和周期性状态检查也可能改变结果。B 组期间系统还记录了两个其他缓存进程结束，事件缓冲区没有对应的崩溃或无响应记录，无法确定原因。没有验证真实播放恢复、其他应用通知或长时间使用，不能换算成续航或流畅度增幅。全机缩短等待可能影响其他应用的后台工作。随后另一次停播检查出现冻结进程被系统终止的记录。两分钟选项已撤回，请按[恢复指南](../adb/CACHE.md)检查旧设置。
 
 [匿名计数](../docs/measurements/player_idle.csv)按各组起点归零，包含相对时间、CPU 计数和冻结标志，不含系统事件原文。A 约每 15 秒采一次，其余约每 5 秒一次。本机每秒 100 滴答，单核百分比等于滴答差乘 1000 再除以经过的毫秒数。运行 `python -B -X utf8 bench/test_player_idle.py` 复核表格，运行 `python -B -X utf8 docs/measurements/idle_plot.py` 核对图表。均无需连接设备。模拟命令测试需要 Bash 或 Git Bash。
 
@@ -70,6 +70,6 @@ The [chart](../docs/player-idle.svg) and table show four observations of standar
 
 A used the existing 120-second wait. B and C temporarily used 30 and 15 seconds respectively. We restored 120 seconds after each trial. Between B and C we also tested a UI-hidden notification. D began with two frozen processes left over from C, so it shows recovery. In B the main process thawed three times close to clock broadcasts. In C it thawed five times close to battery broadcasts. Separate event checks suggested that the main process still consumed about 47–49% of a core while unfrozen.
 
-Two unrelated cached processes ended during B. The event buffer showed no matching crash or ANR. Their exit cause is unknown. Sampling, broadcast rates and run lengths varied. These observations cannot predict battery life or foreground performance. No 15- or 30-second preset ships with the toolkit.
+Two unrelated cached processes ended during B. The event buffer showed no matching crash or ANR. Their exit cause is unknown. Sampling, broadcast rates and run lengths varied. These observations cannot predict battery life or foreground performance. A later, separate observation found a freezer-related termination. The two-minute preset was [retired](../adb/CACHE.md#english).
 
-Run `python -B -X utf8 bench/test_player_idle.py` offline to verify the [relative counters](../docs/measurements/player_idle.csv) and CPU figures. Run `python -B -X utf8 docs/measurements/idle_plot.py` to check the SVG. The synthetic shell test requires Bash or Git Bash. These additions are source-only. Existing APKs and release archives are unchanged.
+Run `python -B -X utf8 bench/test_player_idle.py` offline to verify the [relative counters](../docs/measurements/player_idle.csv) and CPU figures. Run `python -B -X utf8 docs/measurements/idle_plot.py` to check the SVG. The synthetic shell test requires Bash or Git Bash. These scripts ship in the beta.2 desktop ZIP.
