@@ -1,6 +1,6 @@
 # Android 13 定时线程池 · M8T 实测
 
-[English](#english) · [复算脚本](verify.py) · [Android 源码](TimerCheck.java) · [空闲数据](idle.csv) · [任务数据](jobs.csv)
+[English](#english) · [复算脚本](verify.py) · [Android 源码](TimerCheck.java) · [空闲数据](idle.csv) · [任务数据](jobs.csv) · [系统计时容差对照 / Timer slack](SLACK.md)
 
 **这是给应用和系统开发者的实验。** 日常排查请用[只读自查](../../adb/CHECK.md)。本实验只测独立程序里的线程池。运行它不会更改已安装应用、Android 的定时器或固件。
 

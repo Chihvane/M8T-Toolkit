@@ -1,6 +1,6 @@
 # 停播后，哪个进程还在忙？
 
-[项目首页](../README.md) · [English](#english) · [只读脚本](player_idle.py) · [匿名计数](../docs/measurements/player_idle.csv) · [离线测试](test_player_idle.py)
+[项目首页](../README.md) · [English](#english) · [只读脚本](player_idle.py) · [匿名计数](../docs/measurements/player_idle.csv) · [离线测试](test_player_idle.py) · [检查主进程内的线程](THREADS.md)
 
 音乐停了，应用仍可能在后台运行。先用[后台 CPU 检查](../adb/CHECK.md)找出负载较高的应用，再用这个工具观察它的主进程和其他进程。工具不会打开或关闭应用、读取曲目、发媒体指令、修改系统参数或上传记录。
 

@@ -9,7 +9,7 @@
 > [!WARNING]
 > **用过旧版 `cache-early` 的用户请先[恢复原厂等待](adb/CACHE.md)。** 停播期间，Android 先后两次终止已冻结的 QQ 音乐播放进程。beta.2 撤回了提前冻结选项。只安装或卸载 APK 不会撤销旧设置。没有运行过这条电脑命令的用户无需操作。
 
-**预览版诊断**　[查滑动不跟手](bench/SCROLL.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
+**预览版诊断**　[查滑动不跟手](bench/SCROLL.md) · [查应用打开慢](bench/LAUNCH.md) · [查停播后发热](adb/CHECK.md) · [查哪个进程仍在忙](bench/IDLE.md) · [30 秒查后台线程](bench/THREADS.md) · [下载预览分支源码](https://github.com/Chihvane/M8T-Toolkit/archive/refs/heads/preview/1.2.zip)
 
 用电脑查看应用最近的首次显示耗时，或采样约 12 秒查看后台负载。如果某款播放器停播后仍持续占用 CPU，可按进程查看它有没有真正冻结。这三项检查都无需重开应用。滑动检查需要手动打开目标列表。这些脚本收录在 beta.2 电脑工具包和预览分支源码中。
 

@@ -55,6 +55,26 @@ Android decides whether profiles are usable. The script submits one non-forced [
 
 **Exact rollback is unavailable.** Use only `check` if you must preserve original compilation artifacts and profile state. This tool provides no force, reset or batch mode.
 
+## 有基准画像时为什么还会显示 `verify`？
+
+`check` 查看的是 Android 当前报告的编译档位。APK 里的 `assets/dexopt/baseline.prof` 提供开发者选定的优化目标。两者可以同时存在。仅凭文件存在不能确定系统是否已经读取、合并或使用了它。
+
+一例 Spotify 9.1.4.1171 测试中，应用尚未首次启动。单次非强制请求成功返回，前后均显示 `verify`。后续单独检查同版本基础 APK，内置基准画像的 8 条 DEX 记录都能与压缩包目录里的相应 CRC-32 匹配。基础 APK 共 9 个 DEX，画像可以只覆盖其中一部分。校验值吻合只能说明这部分记录能对应，无法说明未编译的具体原因，或证明安装包可信。检查没有打开应用或重装。以上是一次开发测试，公开的 `check` 不解析 APK。
+
+| 文件 | 适用范围 |
+| --- | --- |
+| `.apk` | 在安卓上安装工具或应用，受各自权限限制 |
+| `.dm` | 与特定应用安装包配套的 DEX 元数据，可用于安装时提供编译画像。无法在系统更新中单独安装 |
+| 山灵官方固件 ZIP | 按[原厂升级指南](../docs/UPDATE.md)操作。升级与应用画像分开验证 |
+
+不建议为了切换编译档位替换第三方安装包，或把其他版本的 `.dm` 搬到本机。遇到 `SKIPPED`，可在日常使用后先用 `check` 复查。参阅 [Android 基准画像指南](https://developer.android.com/topic/performance/baselineprofiles/overview)和[安装包与 DEX 元数据的配对示例](https://developer.android.com/topic/performance/baselineprofiles/manually-create-measure)。
+
+### Bundled profiles and compiler status
+
+An APK can ship a baseline profile while Android reports `verify`. In a Spotify 9.1.4.1171 example before first launch, one non-forced request returned success with no observed promotion. In a separate inspection, all eight profile records matched corresponding base APK ZIP CRCs. The base contained nine DEX files. Coverage may be partial. This checks correspondence only and establishes neither trust, actual compilation nor a reason for the skipped promotion. The public `check` does not parse APKs.
+
+A `.dm` file is [DEX metadata paired with an app package](https://developer.android.com/topic/performance/baselineprofiles/manually-create-measure). Keep it specific to the intended build. Use the APK for the app, and only the vendor’s [official update](../docs/UPDATE.md) for firmware. After a skipped request, consider checking again after normal use instead of reinstalling.
+
 ## 离线测试 / Offline tests
 
 Python 3.10+，Windows 需 Git for Windows，其他系统使用 POSIX shell 和 awk。模拟设备输出，不运行 ADB。

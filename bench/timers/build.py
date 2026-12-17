@@ -9,7 +9,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 
 
-def build(sdk, output):
+def build(sdk, output, *, slack=False):
+    name = "SlackCheck" if slack else "TimerCheck"
     platform = sdk / "platforms/android-33/android.jar"
     compiler = sdk / "build-tools/34.0.0/lib/d8.jar"
     if not all(p.is_file() for p in (platform, compiler)):
@@ -21,9 +22,9 @@ def build(sdk, output):
         inputs = work / "classes.jar"
         subprocess.run(["javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:-options",
                         "-g:source", "-parameters", "-proc:none", "-cp", platform, "-d", classes,
-                        ROOT / "TimerCheck.java"], check=True)
+                        ROOT / (name + ".java")], check=True)
         with zipfile.ZipFile(inputs, "w") as jar:
-            for item in sorted(classes.glob("TimerCheck*.class")):
+            for item in sorted(classes.glob(name + "*.class")):
                 jar.writestr(zipfile.ZipInfo(item.name), item.read_bytes())
         subprocess.run(["java", "-cp", compiler, "com.android.tools.r8.D8", "--release",
                         "--lib", platform, "--min-api", "33", "--output", work, inputs], check=True)
@@ -38,6 +39,8 @@ def build(sdk, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=Path("TimerCheck.jar"))
+    parser.add_argument("--slack", action="store_true", help="Build the separate timer slack control")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    build(args.sdk.resolve(), args.output)
+    target = args.output or Path("SlackCheck.jar" if args.slack else "TimerCheck.jar")
+    build(args.sdk.resolve(), target, slack=args.slack)

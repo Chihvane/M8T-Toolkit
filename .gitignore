@@ -107,3 +107,11 @@
 !/bench/switch/switches.csv
 !/bench/switch/bus.csv
 !/bench/switch/starts.csv
+
+!/bench/timers/SlackCheck.java
+!/bench/timers/verify_slack.py
+!/bench/timers/slack.txt
+!/bench/timers/SLACK.md
+!/bench/thread_load.py
+!/bench/test_thread_load.py
+!/bench/THREADS.md

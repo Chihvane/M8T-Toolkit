@@ -4,6 +4,9 @@
 
 ## 预览分支 · Unreleased
 
+- 新增[停播后线程检查](bench/THREADS.md)，可选八款播放器。另附[系统计时容差与线程池实测](bench/timers/SLACK.md)，解释减少空转和延迟任务的取舍。
+- Added a read-only thread check for eight players and an independent Android scheduling experiment. Neither changes installed players or firmware.
+
 - 新增[已有任务调回脚本和两组实测](bench/switch/README.md)。脚本经电脑 USB 连接在播放器上运行，仅调回设备现有任务。已发布的 APK 与桌面 ZIP 保持原样。
 - Added a guarded USB task switch and separate measurements of presentation timing and DDR policy. Existing release assets are unchanged.
 
